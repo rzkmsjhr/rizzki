@@ -1,0 +1,16 @@
+{
+  "title": "Home",
+  "description": "Built with Astro and Keystatic CMS.",
+  "sections": [
+    {
+      "discriminant": "hero",
+      "value": {
+        "title": "Welcome",
+        "subtitle": "Clean blank canvas ready to build.",
+        "layout": "centered",
+        "primaryCtaText": "",
+        "primaryCtaLink": ""
+      }
+    }
+  ]
+}
