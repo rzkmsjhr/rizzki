@@ -4,7 +4,7 @@ This guide walks through deploying `rizzki.id` to **Cloudflare Workers (with Sta
 
 The site is already configured with:
 - `@astrojs/cloudflare` (`prerenderEnvironment: 'node'` so Keystatic reads `src/content/**` at build time)
-- `wrangler.jsonc` with `nodejs_compat`, `ASSETS` pointing to `./dist/client`, `404-page` handling, and `TRUST_PROXY: "true"`
+- `wrangler.jsonc` with `nodejs_compat`, `ASSETS` pointing to `./dist/client`, and `TRUST_PROXY: "true"` (no `not_found_handling: "404-page"` so browser navigations to `/keystatic`, `/<CMS_PATH>`, and dynamic routes reach the Worker)
 - Build-time `vite.define` forwarding for Keystatic's 4 non-secret storage variables so the browser bundle inside `/keystatic` switches to GitHub mode automatically
 - Cloudflare native `_headers` written to `dist/client/_headers` (immutable `/_astro/*` caching + hashed strict CSP)
 - `CF-Connecting-IP` rate-limit client IP lookup in `src/lib/security/http.ts`
@@ -17,15 +17,23 @@ Commit your changes and push to your GitHub repo (for example `rzkmsjhr/rizzki`)
 
 ---
 
-## 2. Create the GitHub OAuth App for Keystatic
+## 2. Create the GitHub App for Keystatic
 
-1. Open **GitHub -> Settings -> Developer settings -> OAuth Apps -> New OAuth App**.
+Keystatic requires a **GitHub App** (not a plain OAuth App) so it can request write access to repository contents and use expiring refresh tokens.
+
+1. Open **GitHub -> Settings -> Developer settings -> GitHub Apps -> New GitHub App**.
 2. Fill in:
-   - **Application name:** `rizzki.id CMS`
+   - **GitHub App name:** `rizzki-id-cms` (unique on GitHub)
    - **Homepage URL:** `https://rizzki.id`
-   - **Authorization callback URL:** `https://rizzki.id/api/keystatic/github/oauth/callback`
-3. Click **Register application**, then click **Generate a new client secret**.
-4. Copy the **Client ID** and **Client Secret** for Step 4.
+   - **Redirect URI / Callback URL:** `https://rizzki.id/api/keystatic/github/oauth/callback`
+   - **Expire user authorization tokens:** checked
+   - **Request user authorization (OAuth) during installation:** checked
+   - **Webhook -> Active:** unchecked
+   - **Repository permissions:** `Contents: Read and write`, `Metadata: Read-only`, `Pull requests: Read and write`
+   - **Where can this GitHub App be installed?:** `Only on this account`
+3. Click **Create GitHub App**.
+4. Copy the **Client ID** and open **Credentials -> Client secrets -> Generate a new client secret** to copy the **Client Secret** for Step 5.
+5. Open **Install App** in the left sidebar and install it on `rzkmsjhr/rizzki`.
 
 > Only GitHub accounts with **write access** to the repository can save edits inside Keystatic.
 
@@ -72,9 +80,9 @@ In Cloudflare Workers settings, variables must be set in **two separate places**
 | `KEYSTATIC_STORAGE_KIND` | Yes | Yes | No | `github` |
 | `KEYSTATIC_REPO_OWNER` | Yes | Yes | No | `rzkmsjhr` |
 | `KEYSTATIC_REPO_NAME` | Yes | Yes | No | `rizzki` |
-| `CMS_PATH` | Yes | Yes | Yes | `studio-<generated>` (no leading `/` needed) |
-| `KEYSTATIC_GITHUB_CLIENT_ID` | No | Yes | Yes | From GitHub OAuth App |
-| `KEYSTATIC_GITHUB_CLIENT_SECRET` | No | Yes | Yes | From GitHub OAuth App |
+| `CMS_PATH` | Yes | Yes | Yes | `studio-<generated>` (must match in both Build and Runtime; no leading `/` needed) |
+| `KEYSTATIC_GITHUB_CLIENT_ID` | No | Yes | Yes | From GitHub App |
+| `KEYSTATIC_GITHUB_CLIENT_SECRET` | No | Yes | Yes | From GitHub App |
 | `KEYSTATIC_SECRET` | No | Yes | Yes | 32-byte random string from Step 3 |
 | `RESEND_API_KEY` | No | Yes | Yes | From `resend.com/api-keys` |
 | `CONTACT_FROM_EMAIL` | No | Yes | No | `rizzki.id <hello@rizzki.id>` (verified in Resend) |
@@ -110,7 +118,7 @@ Notes:
 
 ## Troubleshooting
 
-- **`/keystatic` shows 404 after visiting `/<CMS_PATH>`:** Confirm `CMS_PATH` is identical in **both** Build and Runtime env, and `KEYSTATIC_STORAGE_KIND` is `github` (not `local`).
-- **GitHub OAuth redirects to an error:** Double-check that the OAuth App callback URL matches `https://rizzki.id/api/keystatic/github/oauth/callback` exactly, with no trailing slash.
+- **`/keystatic` shows 404 after visiting `/<CMS_PATH>`:** Confirm `CMS_PATH` is identical in **both** Build and Runtime env, `KEYSTATIC_STORAGE_KIND` is `github` (not `local`), and `wrangler.jsonc` does not set `not_found_handling: "404-page"`.
+- **GitHub login redirects to an error:** Double-check that the GitHub App callback URL matches `https://rizzki.id/api/keystatic/github/oauth/callback` exactly, with no trailing slash, and that the app is installed on `rzkmsjhr/rizzki`.
 - **Contact form returns 503:** `RESEND_API_KEY` is missing in Cloudflare Runtime secrets.
-- **Rotating the CMS URL:** Change `CMS_PATH` in Build and Runtime env and redeploy; old `cms_gate` cookies are invalidated immediately because the cookie is an HMAC of `CMS_PATH`.
+- **Rotating the CMS URL:** Update `CMS_PATH` in both Build and Runtime env and redeploy; old `cms_gate` cookies are invalidated immediately because the cookie is an HMAC of `CMS_PATH`.
