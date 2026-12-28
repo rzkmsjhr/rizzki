@@ -18,8 +18,10 @@
  * write access to the repo can save.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { CMS_PATH } from 'astro:env/server';
+import { CMS_PATH, KEYSTATIC_STORAGE_KIND } from 'astro:env/server';
 import { getSiteEnv } from '../site';
+
+declare const __KEYSTATIC_STORAGE_KIND__: string | undefined;
 
 export type CmsMode = 'open' | 'gated' | 'disabled';
 
@@ -41,7 +43,12 @@ export function cmsSecretPath(): string | undefined {
 }
 
 function storageKind(): string {
-  return (typeof process !== 'undefined' && process.env?.KEYSTATIC_STORAGE_KIND) || 'local';
+  return (
+    KEYSTATIC_STORAGE_KIND ||
+    (typeof process !== 'undefined' && process.env?.KEYSTATIC_STORAGE_KIND) ||
+    (typeof __KEYSTATIC_STORAGE_KIND__ !== 'undefined' ? __KEYSTATIC_STORAGE_KIND__ : '') ||
+    'local'
+  );
 }
 
 export function cmsMode(): CmsMode {

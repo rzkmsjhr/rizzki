@@ -4,6 +4,7 @@
  * Zero external dependencies; uses only node:crypto.
  */
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { getSecret } from 'astro:env/server';
 
 const CHALLENGE_TTL_MS = 15 * 60 * 1000;
 const MIN_FILL_MS = 2500;
@@ -18,12 +19,14 @@ interface ChallengePayload {
 
 export type ChallengeStatus = 'ok' | 'invalid' | 'expired' | 'too_fast' | 'reused' | 'wrong';
 
-let cachedSecret: Buffer | null = null;
-function getSecret(): Buffer {
-  if (cachedSecret) return cachedSecret;
-  const envSecret = process.env.KEYSTATIC_SECRET?.trim();
-  cachedSecret = envSecret ? Buffer.from(envSecret, 'utf8') : randomBytes(32);
-  return cachedSecret;
+let fallbackSecret: Buffer | null = null;
+function getSecretKey(): Buffer {
+  const envSecret =
+    getSecret('KEYSTATIC_SECRET')?.trim() ||
+    (typeof process !== 'undefined' ? process.env?.KEYSTATIC_SECRET?.trim() : undefined);
+  if (envSecret) return Buffer.from(envSecret, 'utf8');
+  if (!fallbackSecret) fallbackSecret = randomBytes(32);
+  return fallbackSecret;
 }
 
 // Single-use nonce tracker to block replay of already solved tokens.
@@ -44,7 +47,7 @@ function pruneNonces(now: number): void {
 }
 
 function sign(payloadB64: string): string {
-  return createHmac('sha256', getSecret()).update(payloadB64).digest('base64url');
+  return createHmac('sha256', getSecretKey()).update(payloadB64).digest('base64url');
 }
 
 export function createChallenge(now = Date.now()): { prompt: string; token: string } {

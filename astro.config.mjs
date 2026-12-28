@@ -191,6 +191,12 @@ export default defineConfig({
       PUBLIC_COOKIEYES_ID: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_GSC_VERIFICATION: envField.string({ context: 'client', access: 'public', optional: true }),
       // Security (see docs/SECURITY.md)
+      KEYSTATIC_STORAGE_KIND: envField.enum({
+        context: 'server',
+        access: 'public',
+        optional: true,
+        values: ['local', 'github', 'cloud'],
+      }),
       CMS_PATH: envField.string({ context: 'server', access: 'secret', optional: true }),
       PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
       TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),

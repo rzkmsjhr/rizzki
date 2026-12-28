@@ -4,7 +4,7 @@ This guide walks through deploying `rizzki.id` to **Cloudflare Workers (with Sta
 
 The site is already configured with:
 - `@astrojs/cloudflare` (`prerenderEnvironment: 'node'` so Keystatic reads `src/content/**` at build time)
-- `wrangler.jsonc` with `nodejs_compat`, `ASSETS` pointing to `./dist/client`, and `TRUST_PROXY: "true"` (no `not_found_handling: "404-page"` so browser navigations to `/keystatic`, `/<CMS_PATH>`, and dynamic routes reach the Worker)
+- `wrangler.jsonc` with `"name": "rizzki"`, `"keep_vars": true` (preserves Dashboard runtime variables across Git deploys), `nodejs_compat`, `ASSETS` pointing to `./dist/client`, and `TRUST_PROXY: "true"` (no `not_found_handling: "404-page"` so browser navigations to `/keystatic`, `/<CMS_PATH>`, and dynamic routes reach the Worker)
 - Build-time `vite.define` forwarding for Keystatic's 4 non-secret storage variables so the browser bundle inside `/keystatic` switches to GitHub mode automatically
 - Cloudflare native `_headers` written to `dist/client/_headers` (immutable `/_astro/*` caching + hashed strict CSP)
 - `CF-Connecting-IP` rate-limit client IP lookup in `src/lib/security/http.ts`
@@ -59,7 +59,7 @@ Keep both values in your password manager. Do not link `/<CMS_PATH>` anywhere on
 
 1. In the **Cloudflare Dashboard**, go to **Workers & Pages -> Create -> Import a repository** and select `rzkmsjhr/rizzki`.
 2. Configure the build settings:
-   - **Project / Worker name:** `rizzki-id` (matches `wrangler.jsonc`)
+   - **Project / Worker name:** `rizzki` (matches `wrangler.jsonc`)
    - **Build command:** `npm run build`
    - **Deploy command:** `npx wrangler deploy`
    - **Node version:** `22` (matches `.nvmrc` / `package.json`)
