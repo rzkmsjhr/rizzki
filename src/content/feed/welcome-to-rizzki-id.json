@@ -1,0 +1,19 @@
+{
+  "slug": "welcome-to-rizzki-id",
+  "kind": "note",
+  "publishedAt": "2026-12-28",
+  "tags": ["launch", "rizzki"],
+  "pinned": true,
+  "draft": false,
+  "externalUrl": "",
+  "en": {
+    "title": "rizzki.id is live",
+    "summary": "A direct home for my work, notes, and practical IT writing in English and Bahasa Indonesia.",
+    "body": "After 10+ years working across backend, frontend, fullstack systems, tech leadership, and project management, I wanted one calm, fast place to write clearly and work directly with people who need things solved.\n\nEnglish lives at the root path (/), and Bahasa Indonesia lives under /id/. Every post is stored in Git and served as static HTML."
+  },
+  "id": {
+    "title": "rizzki.id resmi aktif",
+    "summary": "Rumah utama untuk pekerjaan, catatan, dan tulisan IT praktis dalam Bahasa Indonesia dan Inggris.",
+    "body": "Setelah lebih dari 10 tahun bekerja di backend, frontend, fullstack, tech lead, dan manajemen proyek, saya ingin satu tempat yang tenang dan cepat untuk menulis dengan jelas dan bekerja langsung bersama orang yang butuh solusi.\n\nBahasa Inggris berada di alamat utama (/), dan Bahasa Indonesia berada di bawah /id/. Setiap tulisan disimpan di Git dan disajikan sebagai HTML statis."
+  }
+}

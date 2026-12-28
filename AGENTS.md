@@ -1,7 +1,7 @@
 # AI Coding Agent Instructions & Architecture Guide
 
 ## Project Overview
-This repository is a starter for websites using **Astro 7 (static output, Node adapter for on-demand routes)**, **Keystatic CMS (Git-backed)**, and **Tailwind CSS v4**.
+This repository is a starter for websites using **Astro 7 (static output, Cloudflare Workers adapter for on-demand routes)**, **Keystatic CMS (Git-backed)**, and **Tailwind CSS v4**.
 
 ---
 
@@ -10,7 +10,8 @@ Default package manager is **npm**; `package-lock.json` is the only committed lo
 
 ```bash
 npm run dev                    # Start local development server (port 4321)
-npm run build                  # Production build verification (@astrojs/node)
+npm run build                  # Production build verification (@astrojs/cloudflare)
+npm run deploy                 # Build and deploy to Cloudflare Workers (wrangler deploy)
 npm run check                  # Type check (astro check); CI runs it with the build
 npm run hooks:install          # Turn on the gitleaks pre-commit secret scan (once per clone)
 npm run preview                # Preview production build locally
@@ -38,7 +39,7 @@ npm run reset:blank            # Wipe agency demo content & reset to blank canva
    - Never reference bare `process.env` directly in `keystatic.config.ts`. Always use browser-safe guards (`typeof process !== 'undefined'`).
 
 4. **Rendering Mode (static by default)**:
-   - `astro.config.mjs` uses `output: 'static'` with the `@astrojs/node` adapter.
+   - `astro.config.mjs` uses `output: 'static'` with the `@astrojs/cloudflare` adapter (`prerenderEnvironment: 'node'` so Keystatic reads `src/content/**` at build time).
    - Content pages (`index.astro`, `[...slug].astro`) are prerendered at build time from `src/content/pages/*.json`. Content changes on production go live on the next build.
    - Only routes that must run per request opt out with `export const prerender = false` (`/api/*`, Keystatic's injected `/keystatic` and `/api/keystatic`). Do not add `prerender = false` to content pages.
    - When `SITE_ENV="staging"` at build time, the content pages are switched to on-demand rendering automatically so Keystatic edits show without a rebuild.
@@ -72,7 +73,7 @@ npm run reset:blank            # Wipe agency demo content & reset to blank canva
    - Every JSON API route uses `defineJsonEndpoint()` from `src/lib/security/endpoint.ts` (origin check, rate limit, size cap, strict zod schema, optional Turnstile, generic errors). Never hand-roll `export const POST`.
    - Never build a filesystem path from request input without a strict schema (`slugSchema`).
    - Never return `error.message` or stack traces to clients. Throw `HttpError` with a safe message.
-   - Security headers and CSP come from `src/lib/security/headers.ts`, via the middleware (on-demand) and `_headers.json` (prerendered). Don't set them elsewhere. A new third-party script needs its hosts added there behind an env flag. Never add `'unsafe-inline'` or `'unsafe-eval'` to `script-src` for public pages.
+   - Security headers and CSP come from `src/lib/security/headers.ts`, via the middleware (on-demand) and Cloudflare `dist/client/_headers` (prerendered). Don't set them elsewhere. A new third-party script needs its hosts added there behind an env flag. Never add `'unsafe-inline'` or `'unsafe-eval'` to `script-src` for public pages.
    - Keystatic stays at `/keystatic` behind the CMS gate (`src/lib/security/cms.ts`). Never link to `/keystatic` directly. Use `cmsEntryPath()`.
 
 10. **Docs Location**:

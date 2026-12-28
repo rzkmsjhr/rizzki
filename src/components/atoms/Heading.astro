@@ -1,12 +1,6 @@
 ---
 /**
- * Atom: a heading. The semantic level (`as`) and the visual size (`size`) are
- * separate props, so the document outline never has to follow the look.
- * See DESIGN.md "Type scale" and "Heading rules".
- *
- * `as` takes any element, so heading styles work on non-headings too:
- *   <Heading as="span" size="xl">99.8%</Heading>   (looks like an H2, isn't one)
- * Other attributes are typed for the chosen element and passed through.
+ * Atom: a heading. Semantic level (`as`) and visual size (`size`) are separate props.
  */
 import type { HTMLTag, Polymorphic } from 'astro/types';
 import { cn, cva, type VariantProps } from '../../lib/cn';
@@ -14,16 +8,16 @@ import { cn, cva, type VariantProps } from '../../lib/cn';
 export const headingVariants = cva('', {
   variants: {
     size: {
-      display: 'text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]',
-      '2xl': 'text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight',
-      xl: 'text-3xl sm:text-4xl font-extrabold tracking-tight',
-      lg: 'text-2xl sm:text-3xl font-extrabold tracking-tight',
-      md: 'text-xl font-bold',
-      sm: 'text-lg font-bold leading-snug',
-      xs: 'text-base font-bold',
+      display: 'text-[2.25rem] sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.035em] leading-[1.06]',
+      '2xl': 'text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.03em] leading-[1.1]',
+      xl: 'text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.025em] leading-[1.15]',
+      lg: 'text-xl sm:text-2xl lg:text-3xl font-bold tracking-[-0.02em] leading-[1.2]',
+      md: 'text-xl font-semibold tracking-[-0.015em] leading-[1.25]',
+      sm: 'text-lg font-semibold leading-snug',
+      xs: 'text-base font-semibold',
     },
     tone: {
-      default: 'text-neutral-900',
+      default: 'text-ink',
       inverse: 'text-white',
       inherit: '',
     },

@@ -1,0 +1,19 @@
+{
+  "slug": "how-rizzki-id-is-built",
+  "kind": "article",
+  "publishedAt": "2026-12-28",
+  "tags": ["astro", "architecture", "performance"],
+  "pinned": false,
+  "draft": false,
+  "externalUrl": "",
+  "en": {
+    "title": "How rizzki.id is built for speed and low maintenance",
+    "summary": "Why I picked static Astro, Git-backed Keystatic JSON, native CSS light-dark() theming, and strict CSP headers instead of a database app.",
+    "body": "A personal site does not need a database running 24 hours a day. Every page on rizzki.id compiles to static HTML with Astro, while Keystatic edits the underlying JSON files directly in Git.\n\n## Dual theme with zero layout shift\n\nBoth light and dark themes run on CSS color-scheme: light dark and light-dark() custom properties. Default visits follow the operating system preference. A tiny inline script in the head reads localStorage before paint so there is no flash of the wrong background color.\n\n## Bilingual URLs without runtime bloat\n\nEnglish routes live at / and Bahasa Indonesia routes live under /id/. Both sets are generated statically at build time, complete with matching hreflang tags and localized UI strings from a single typed dictionary.\n\n## Strict security headers on static pages\n\nAt build time, every inline script in the rendered HTML is hashed with SHA-256 and written into _headers.json. That lets the site ship a strict Content-Security-Policy without falling back to unsafe-inline for scripts."
+  },
+  "id": {
+    "title": "Cara rizzki.id dibangun agar cepat dan minim perawatan",
+    "summary": "Alasan memilih Astro statis, JSON Keystatic berbasis Git, tema CSS light-dark() bawaan, dan header CSP ketat tanpa database.",
+    "body": "Sebuah situs pribadi tidak perlu database yang menyala 24 jam sehari. Setiap halaman di rizzki.id dikompilasi menjadi HTML statis oleh Astro, sementara Keystatic mengedit file JSON langsung di Git.\n\n## Dua tema tanpa lonjakan tampilan\n\nMode terang dan gelap berjalan menggunakan color-scheme: light dark dan fungsi CSS light-dark(). Kunjungan pertama mengikuti setelan sistem operasi. Skrip inline kecil di bagian head membaca localStorage sebelum halaman digambar agar tidak ada kedipan warna latar yang salah.\n\n## URL dwibahasa tanpa beban runtime\n\nRute Bahasa Inggris berada di / dan rute Bahasa Indonesia di bawah /id/. Keduanya dirender statis saat build, lengkap dengan tag hreflang yang sesuai dan kamus teks antarmuka bertipe ketat.\n\n## Header keamanan ketat pada halaman statis\n\nSaat build, setiap skrip inline di dalam HTML di-hash dengan SHA-256 dan disimpan ke _headers.json. Dengan begitu situs bisa memakai Content-Security-Policy ketat tanpa mengaktifkan unsafe-inline untuk skrip."
+  }
+}

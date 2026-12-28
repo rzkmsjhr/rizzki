@@ -11,12 +11,13 @@
     "check": "astro check",
     "hooks:install": "git config core.hooksPath .githooks",
     "preview": "astro preview",
+    "deploy": "npm run build && wrangler deploy",
     "astro": "astro",
     "make:section": "node scripts/make-section.mjs",
     "reset:blank": "node scripts/reset-to-blank.mjs"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.9",
+    "@astrojs/cloudflare": "^14.4.11",
     "@astrojs/react": "^7.1.1",
     "@astrojs/sitemap": "^3.7.6",
     "@keystatic/astro": "^6.0.0",
@@ -38,6 +39,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "schema-dts": "^2.1.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
   }
 }

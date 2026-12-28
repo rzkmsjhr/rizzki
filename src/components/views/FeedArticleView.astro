@@ -1,0 +1,139 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Badge from '../atoms/Badge.astro';
+import Button from '../atoms/Button.astro';
+import Container from '../atoms/Container.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import { formatFeedDate, parseFeedBlocks, type FeedEntry } from '../../lib/feed';
+import { localizedPath, UI, type Locale } from '../../lib/i18n';
+import { absoluteUrl } from '../../lib/site';
+
+interface Props {
+  entry: FeedEntry;
+  older?: FeedEntry;
+  newer?: FeedEntry;
+  locale: Locale;
+}
+
+const { entry, older, newer, locale } = Astro.props;
+const t = UI[locale];
+const blocks = parseFeedBlocks(entry.body);
+const feedPath = localizedPath('/feed/', locale);
+---
+
+<Layout
+  title={`${entry.title} | rizzki.id`}
+  description={entry.summary}
+  locale={locale}
+  currentPath={localizedPath(`/feed/${entry.slug}/`, locale)}
+  breadcrumbs={[
+    { name: t.nav.feed, url: absoluteUrl(feedPath, Astro.site) },
+    { name: entry.title, url: absoluteUrl(entry.url, Astro.site) },
+  ]}
+  article={{
+    publishedTime: entry.publishedAt,
+    author: 'Rizki',
+    section: t.kind[entry.kind],
+    tags: entry.tags,
+  }}
+>
+  <article>
+    <header class="border-b border-line bg-surface">
+      <Container width="prose" class="py-12 sm:py-16">
+        <a
+          href={feedPath}
+          class="inline-flex min-h-10 items-center text-xs font-medium text-ink-muted hover:text-accent transition-colors"
+        >
+          &larr; {t.feed.backToFeed}
+        </a>
+
+        <div class="mt-6 flex flex-wrap items-center gap-2.5 text-xs">
+          <span class="font-semibold uppercase tracking-[0.08em] text-accent">
+            {t.kind[entry.kind]}
+          </span>
+          <span class="text-ink-muted" aria-hidden="true">/</span>
+          <time datetime={entry.publishedAt} class="tabular-nums text-ink-muted">
+            {formatFeedDate(entry.publishedAt, locale)}
+          </time>
+          <span class="text-ink-muted" aria-hidden="true">/</span>
+          <span class="tabular-nums text-ink-muted">
+            {entry.readingMinutes} {t.feed.readingMinSuffix}
+          </span>
+          {entry.draft && <Badge variant="label">Draft</Badge>}
+        </div>
+
+        <Heading as="h1" size="2xl" class="mt-4 text-ink">
+          {entry.title}
+        </Heading>
+
+        {entry.summary && (
+          <Text size="lead" tone="subtle" class="mt-5">
+            {entry.summary}
+          </Text>
+        )}
+      </Container>
+    </header>
+
+    <Container width="prose" class="py-10 sm:py-14">
+      <div class="space-y-5 text-base leading-[1.75] text-ink-body">
+        {blocks.map((block) =>
+          block.type === 'heading' ? (
+            <Heading as="h2" size="md" class="pt-4 text-ink">
+              {block.text}
+            </Heading>
+          ) : block.type === 'list' ? (
+            <ul class="list-disc space-y-2 pl-5">
+              {block.items.map((item) => <li>{item}</li>)}
+            </ul>
+          ) : (
+            <p>{block.text}</p>
+          )
+        )}
+      </div>
+
+      {entry.externalUrl && (
+        <div class="mt-10 border-t border-line pt-6">
+          <Button href={entry.externalUrl} variant="secondary" rel="noopener noreferrer">
+            {t.feed.openExternal}
+          </Button>
+        </div>
+      )}
+
+      {entry.tags.length > 0 && (
+        <ul class="mt-10 flex flex-wrap gap-2 border-t border-line pt-6" aria-label="Tags">
+          {entry.tags.map((tag) => (
+            <li class="rounded-md border border-line bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink-muted">
+              #{tag}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {(older || newer) && (
+        <nav aria-label={t.feed.backToFeed} class="mt-10 grid grid-cols-1 gap-4 border-t border-line pt-8 sm:grid-cols-2">
+          {older ? (
+            <a
+              href={older.kind === 'article' ? older.url : `${feedPath}#${older.slug}`}
+              class="rounded-xl border border-line bg-surface-elevated p-5 transition-colors hover:border-line-strong"
+            >
+              <span class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{t.feed.olderPost}</span>
+              <span class="mt-1.5 block font-semibold text-ink">{older.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {newer && (
+            <a
+              href={newer.kind === 'article' ? newer.url : `${feedPath}#${newer.slug}`}
+              class="rounded-xl border border-line bg-surface-elevated p-5 transition-colors hover:border-line-strong sm:text-right"
+            >
+              <span class="block text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{t.feed.newerPost}</span>
+              <span class="mt-1.5 block font-semibold text-ink">{newer.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
+    </Container>
+  </article>
+</Layout>

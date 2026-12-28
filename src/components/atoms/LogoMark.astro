@@ -1,28 +1,35 @@
 ---
-/** Atom: the square monogram used as the site logo. Replace it with an SVG logo per client. */
-import { cva, type VariantProps } from '../../lib/cn';
+/**
+ * Atom: compact double-z vector monogram matching the "rizzki" wordmark.
+ */
+import { cn, cva, type VariantProps } from '../../lib/cn';
 
-export const logoMarkVariants = cva('flex items-center justify-center', {
+export const logoMarkVariants = cva('rounded-lg flex items-center justify-center shrink-0 border', {
   variants: {
     size: {
-      sm: 'w-7 h-7 rounded text-xs font-bold',
-      md: 'w-8 h-8 rounded-lg text-sm font-black',
+      sm: 'w-7 h-7 p-1',
+      md: 'w-9 h-9 p-1.5',
     },
     tone: {
-      default: 'bg-neutral-900 text-white',
-      inverse: 'bg-white text-neutral-900',
+      default: 'bg-surface-elevated border-line text-accent',
+      inverse: 'bg-neutral-900 border-neutral-800 text-brand-400',
     },
   },
   defaultVariants: { size: 'md', tone: 'default' },
 });
 
 interface Props extends VariantProps<typeof logoMarkVariants> {
-  letter?: string;
+  class?: string;
 }
 
-const { letter = 'S', size, tone } = Astro.props;
+const { size, tone, class: className } = Astro.props;
 ---
 
-<span aria-hidden="true" class={logoMarkVariants({ size, tone })}>
-  {letter}
+<span class={cn(logoMarkVariants({ size, tone }), className)} aria-hidden="true">
+  <svg viewBox="0 0 48 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+    <g fill="currentColor">
+      <polygon points="1,2 22.6,2 22.6,6.4 8.5,17.6 22.6,17.6 22.6,22 1,22 1,17.6 15.1,6.4 1,6.4" />
+      <polygon points="25.4,2 47,2 47,6.4 32.9,17.6 47,17.6 47,22 25.4,22 25.4,17.6 39.5,6.4 25.4,6.4" />
+    </g>
+  </svg>
 </span>

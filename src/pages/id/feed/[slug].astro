@@ -1,0 +1,21 @@
+---
+import FeedArticleView from '../../../components/views/FeedArticleView.astro';
+import { getAllFeedEntries, getFeedEntry } from '../../../lib/feed';
+
+export async function getStaticPaths() {
+  const entries = await getAllFeedEntries('id');
+  return entries
+    .filter((entry) => entry.kind === 'article')
+    .map((entry) => ({ params: { slug: entry.slug } }));
+}
+
+const slug = Astro.params.slug!;
+const [entry, allEntries] = await Promise.all([getFeedEntry(slug, 'id'), getAllFeedEntries('id')]);
+if (!entry) return Astro.rewrite('/404');
+
+const idx = allEntries.findIndex((item) => item.slug === entry.slug);
+const newer = idx > 0 ? allEntries[idx - 1] : undefined;
+const older = idx >= 0 ? allEntries[idx + 1] : undefined;
+---
+
+<FeedArticleView entry={entry} newer={newer} older={older} locale="id" />

@@ -1,60 +1,283 @@
 ---
-import { getNavigation, getSiteSettings } from '../../lib/keystatic';
+import { getSiteSettings } from '../../lib/keystatic';
+import { getAllFeedEntries } from '../../lib/feed';
 import { getSiteEnv } from '../../lib/site';
 import { cmsEntryPath, cmsMode } from '../../lib/security/cms';
-import Button from '../atoms/Button.astro';
-import StatusDot from '../atoms/StatusDot.astro';
-import Container from '../atoms/Container.astro';
-import Brand from '../molecules/Brand.astro';
+import { alternateLocale, localizedPath, stripLocalePrefix, UI, type Locale } from '../../lib/i18n';
+import BrandLogo from '../atoms/BrandLogo.astro';
 
-const navigation = await getNavigation();
-const siteSettings = await getSiteSettings();
-// CMS links show only on non-production deployments, and only when the CMS is reachable.
+interface Props {
+  locale: Locale;
+  currentPath: string;
+}
+
+const { locale, currentPath } = Astro.props;
+const t = UI[locale];
+const settings = await getSiteSettings();
+const feedEntries = await getAllFeedEntries(locale);
+const feedCount = feedEntries.length;
+
+const siteName = settings?.agencyName || 'rizzki.id';
+const basePath = stripLocalePrefix(currentPath);
+const otherLocale = alternateLocale(locale);
+const otherHref = localizedPath(basePath, otherLocale);
+
 const showCmsBadge = getSiteEnv() !== 'production' && cmsMode() !== 'disabled';
 const cmsHref = cmsEntryPath();
 
-const agencyName = siteSettings?.agencyName || 'Website';
-const navLinks = navigation?.links ?? [];
-
-const ctaButton = navigation?.ctaButton;
+const navItems = [
+  { key: 'home', label: t.nav.home, href: localizedPath('/', locale), active: basePath === '/' },
+  { key: 'feed', label: t.nav.feed, href: localizedPath('/feed/', locale), active: basePath.startsWith('/feed/'), count: feedCount },
+  { key: 'about', label: t.nav.about, href: localizedPath('/about/', locale), active: basePath === '/about/' },
+  { key: 'contact', label: t.nav.contact, href: localizedPath('/contact/', locale), active: basePath === '/contact/' },
+];
 ---
 
-<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-neutral-200/80">
-  <Container>
-    <div class="flex items-center justify-between h-16 sm:h-20">
-      <div class="flex items-center gap-8">
-        <Brand name={agencyName} href="/" />
+<header data-site-header data-scrolled="false" class="sticky top-0 z-40">
+  <div
+    data-site-header-bar
+    class="mx-auto max-w-7xl border-b border-transparent px-4 sm:px-6 lg:px-8"
+  >
+    <div class="flex h-16 items-center justify-between gap-3">
+      <a
+        href={localizedPath('/', locale)}
+        aria-label={siteName}
+        class="inline-flex min-h-11 items-center text-ink hover:opacity-85 transition-opacity shrink-0"
+      >
+        <BrandLogo size="sm" />
+      </a>
 
-        <nav aria-label="Main" class="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => (
-            <a
-              href={link.href}
-              class="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-      </div>
+      <nav aria-label={t.navLabel} class="hidden md:flex items-center gap-1">
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+            class:list={[
+              'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors',
+              item.active
+                ? 'bg-surface-subtle text-ink'
+                : 'text-ink-muted hover:text-ink hover:bg-surface-subtle/60',
+            ]}
+          >
+            <span>{item.label}</span>
+            {typeof item.count === 'number' && (
+              <span class="text-xs font-medium tabular-nums text-ink-muted">[{item.count}]</span>
+            )}
+          </a>
+        ))}
+      </nav>
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1.5 shrink-0">
         {showCmsBadge && (
           <a
             href={cmsHref}
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 border border-neutral-300 transition-colors"
-            title="Open Keystatic Visual CMS"
+            class="hidden lg:inline-flex min-h-10 items-center rounded-full border border-line bg-surface-elevated px-3 text-xs font-medium text-ink-muted hover:text-ink hover:border-line-strong transition-colors"
           >
-            <StatusDot size="sm" />
-            Keystatic CMS
+            {t.cmsAdmin}
           </a>
         )}
 
-        {ctaButton?.label && (
-          <Button href={ctaButton.href || '#'} size="sm" class="hidden sm:inline-flex">
-            {ctaButton.label}
-          </Button>
-        )}
+        <a
+          href={otherHref}
+          hreflang={otherLocale}
+          aria-label={t.switchLangLabel}
+          class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line bg-surface-elevated px-3 text-xs font-semibold tracking-wide text-ink hover:border-line-strong hover:text-accent transition-colors"
+        >
+          {t.switchLangShort}
+        </a>
+
+        <button
+          type="button"
+          data-theme-toggle
+          class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line bg-surface-elevated text-ink hover:border-line-strong hover:text-accent transition-colors"
+        >
+          <span data-theme-branch="to-light" class="items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <span class="sr-only">{t.themeToLight}</span>
+          </span>
+          <span data-theme-branch="to-dark" class="items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span class="sr-only">{t.themeToDark}</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          data-mobile-menu-open
+          aria-controls="mobile-nav-dialog"
+          aria-expanded="false"
+          class="inline-flex md:hidden min-h-11 items-center gap-2 rounded-full border border-line bg-surface-elevated px-3.5 text-sm font-medium text-ink hover:border-line-strong transition-colors"
+        >
+          <span>{t.menuOpen}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 17h16"></path>
+          </svg>
+        </button>
       </div>
     </div>
-  </Container>
+  </div>
 </header>
+
+<dialog id="mobile-nav-dialog" class="rz-drawer" aria-labelledby="mobile-nav-title">
+  <div class="flex h-full flex-col justify-between p-6">
+    <div>
+      <div class="flex items-center justify-between border-b border-line pb-4">
+        <p id="mobile-nav-title" class="text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">
+          {t.menuTitle}
+        </p>
+        <button
+          type="button"
+          data-mobile-menu-close
+          class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line bg-surface-elevated text-ink hover:border-line-strong transition-colors"
+          aria-label={t.menuClose}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
+
+      <nav aria-label={t.menuTitle} class="mt-6 flex flex-col divide-y divide-line">
+        {navItems.map((item, idx) => (
+          <a
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+            class:list={[
+              'flex min-h-14 items-center justify-between py-3 text-xl font-semibold tracking-tight transition-colors',
+              item.active ? 'text-accent' : 'text-ink hover:text-accent',
+            ]}
+          >
+            <span class="inline-flex items-baseline gap-3">
+              <span class="text-xs font-medium tabular-nums text-ink-muted">0{idx + 1}</span>
+              <span>{item.label}</span>
+            </span>
+            {typeof item.count === 'number' && (
+              <span class="text-xs font-medium tabular-nums text-ink-muted">[{item.count}]</span>
+            )}
+          </a>
+        ))}
+        <a
+          href={localizedPath('/privacy/', locale)}
+          class="flex min-h-12 items-center gap-3 py-3 text-sm font-medium text-ink-muted hover:text-ink transition-colors"
+        >
+          <span class="text-xs font-medium tabular-nums">05</span>
+          <span>{t.nav.privacy}</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="border-t border-line pt-5 flex items-center justify-between gap-3">
+      <a
+        href={otherHref}
+        hreflang={otherLocale}
+        aria-label={t.switchLangLabel}
+        class="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-line bg-surface-elevated px-4 text-sm font-medium text-ink hover:border-line-strong transition-colors"
+      >
+        {locale === 'en' ? 'Bahasa Indonesia' : 'English'}
+      </a>
+      <button
+        type="button"
+        data-theme-toggle
+        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-line bg-surface-elevated text-ink hover:border-line-strong transition-colors"
+      >
+        <span data-theme-branch="to-light" class="items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <span class="sr-only">{t.themeToLight}</span>
+        </span>
+        <span data-theme-branch="to-dark" class="items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="sr-only">{t.themeToDark}</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const STORAGE_KEY = 'color-scheme';
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  const osDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function currentStored(): 'light' | 'dark' | null {
+    try {
+      const value = localStorage.getItem(STORAGE_KEY);
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function currentRendered(): 'light' | 'dark' {
+    const stored = currentStored();
+    if (stored) return stored;
+    return osDark.matches ? 'dark' : 'light';
+  }
+
+  function applyScheme(value: 'light' | 'dark' | null) {
+    if (meta) meta.content = value ?? 'light dark';
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target: 'light' | 'dark' = currentRendered() === 'dark' ? 'light' : 'dark';
+      const system: 'light' | 'dark' = osDark.matches ? 'dark' : 'light';
+      const next = target === system ? null : target;
+      try {
+        if (next) localStorage.setItem(STORAGE_KEY, next);
+        else localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Storage blocked; still apply for the current view.
+      }
+      applyScheme(next);
+    });
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key !== STORAGE_KEY) return;
+    const val = event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : null;
+    applyScheme(val);
+  });
+
+  // Floating pill transition on scroll.
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  if (header) {
+    const syncHeader = () => {
+      header.dataset.scrolled = window.scrollY > 24 ? 'true' : 'false';
+    };
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, { passive: true });
+  }
+
+  // Native <dialog> mobile navigation drawer.
+  const dialog = document.getElementById('mobile-nav-dialog') as HTMLDialogElement | null;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-close]');
+
+  if (dialog && openBtn) {
+    openBtn.addEventListener('click', () => {
+      dialog.showModal();
+      openBtn.setAttribute('aria-expanded', 'true');
+    });
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+      openBtn.setAttribute('aria-expanded', 'false');
+      openBtn.focus();
+    });
+  }
+</script>

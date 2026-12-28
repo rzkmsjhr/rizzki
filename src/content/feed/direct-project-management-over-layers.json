@@ -1,0 +1,19 @@
+{
+  "slug": "direct-project-management-over-layers",
+  "kind": "build",
+  "publishedAt": "2026-12-26",
+  "tags": ["management", "workflow"],
+  "pinned": false,
+  "draft": false,
+  "externalUrl": "",
+  "en": {
+    "title": "Why direct project management saves weeks on real builds",
+    "summary": "Talking straight to the person architecting and shipping the work keeps decisions sharp and removes telephone-game delays.",
+    "body": "Most software projects slow down in the handoffs, not in the code editor. When requirements pass through three layers before reaching an engineer, edge cases vanish and timelines drift.\n\n- Clear weekly milestones written in plain language.\n- Trade-offs named early before code gets locked in.\n- Direct access between decision maker and builder so problems get solved while they are small."
+  },
+  "id": {
+    "title": "Mengapa manajemen proyek langsung menghemat waktu pengerjaan",
+    "summary": "Berdiskusi langsung dengan orang yang merancang dan membangun sistem membuat keputusan lebih tajam tanpa distorsi komunikasi.",
+    "body": "Sebagian besar proyek software melambat di proses serah terima, bukan di editor kode. Saat kebutuhan melewati tiga lapisan sebelum sampai ke engineer, detail penting hilang dan jadwal meleset.\n\n- Target mingguan yang jelas dalam bahasa sehari-hari.\n- Konsekuensi teknis dibahas sejak awal sebelum kode terkunci.\n- Akses langsung antara pengambil keputusan dan pelaksana agar masalah selesai saat masih kecil."
+  }
+}

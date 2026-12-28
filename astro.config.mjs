@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { defineConfig, envField } from 'astro/config';
 import react from '@astrojs/react';
 import keystatic from '@keystatic/astro';
-import node from '@astrojs/node';
+import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import staticSecurityHeaders from './src/integrations/static-headers.ts';
@@ -50,9 +50,20 @@ const cmsGateRoute = () => ({
   },
 });
 
-// Content pages built from src/content/pages/*.json and src/content/posts/*.mdoc.
+// Content pages built from src/content/pages/*.json, src/content/feed/*.json, and src/content/posts/*.mdoc.
 const CONTENT_ROUTES = new Set([
   'src/pages/index.astro',
+  'src/pages/id/index.astro',
+  'src/pages/feed/index.astro',
+  'src/pages/feed/[slug].astro',
+  'src/pages/id/feed/index.astro',
+  'src/pages/id/feed/[slug].astro',
+  'src/pages/about.astro',
+  'src/pages/id/about.astro',
+  'src/pages/contact.astro',
+  'src/pages/id/contact.astro',
+  'src/pages/privacy.astro',
+  'src/pages/id/privacy.astro',
   'src/pages/[...slug].astro',
   'src/pages/blog/index.astro',
   'src/pages/blog/[slug].astro',
@@ -133,10 +144,10 @@ export default defineConfig({
   // Prerender everything by default. Routes that need a server
   // (/api/*, /keystatic) opt out with `export const prerender = false`.
   output: 'static',
-  adapter: node({
-    mode: 'standalone',
-    // Serve the security headers from dist/_headers.json for prerendered pages.
-    staticHeaders: true,
+  adapter: cloudflare({
+    // Run build-time prerendering in Node so Keystatic's createReader reads src/content/**.
+    prerenderEnvironment: 'node',
+    imageService: 'compile',
   }),
   redirects: loadRedirects(),
   integrations: [
@@ -183,9 +194,19 @@ export default defineConfig({
       CMS_PATH: envField.string({ context: 'server', access: 'secret', optional: true }),
       PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
       TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Contact form email delivery via Resend
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'public', optional: true }),
+      CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'public', optional: true }),
     },
   },
   vite: {
     plugins: [tailwindcss()],
+    define: {
+      __KEYSTATIC_STORAGE_KIND__: JSON.stringify(process.env.KEYSTATIC_STORAGE_KIND?.trim() || 'local'),
+      __KEYSTATIC_REPO_OWNER__: JSON.stringify(process.env.KEYSTATIC_REPO_OWNER?.trim() || ''),
+      __KEYSTATIC_REPO_NAME__: JSON.stringify(process.env.KEYSTATIC_REPO_NAME?.trim() || ''),
+      __KEYSTATIC_CLOUD_PROJECT__: JSON.stringify(process.env.KEYSTATIC_CLOUD_PROJECT?.trim() || ''),
+    },
   },
 });

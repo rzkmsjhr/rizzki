@@ -1,0 +1,92 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Button from '../atoms/Button.astro';
+import Container from '../atoms/Container.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import { getSiteSettings } from '../../lib/keystatic';
+import { localizedPath, UI, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+const settings = await getSiteSettings();
+const bio = (locale === 'id' ? settings?.bioId : settings?.bioEn) || t.about.intro;
+const roles = t.about.rolesList;
+---
+
+<Layout
+  title={t.about.seoTitle}
+  description={t.about.seoDescription}
+  locale={locale}
+  currentPath={localizedPath('/about/', locale)}
+  schemaType="AboutPage"
+>
+  <section class="border-b border-line bg-surface">
+    <Container width="wide" class="py-12 sm:py-16">
+      <Heading as="h1" size="display" class="lg:text-[3.25rem] text-ink">
+        {t.about.heading}<span class="whitespace-nowrap"><span class="rz-serif-accent font-normal text-accent">{t.about.headingAccent}</span>.</span>
+      </Heading>
+      <Text size="lead" tone="subtle" class="mt-5 max-w-2xl">
+        {bio}
+      </Text>
+    </Container>
+  </section>
+
+  <section class="border-b border-line bg-surface">
+    <Container width="wide" class="py-12 sm:py-16">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-6 space-y-4">
+          <Heading as="h2" size="lg" class="text-ink">{t.about.whyTitle}</Heading>
+          <Text size="body" tone="muted">{t.about.whyBodyOne}</Text>
+          <Text size="body" tone="muted">{t.about.whyBodyTwo}</Text>
+        </div>
+
+        <div class="lg:col-span-6">
+          <Heading as="h2" size="lg" class="text-ink">{t.about.principlesTitle}</Heading>
+          <dl class="mt-5 divide-y divide-line border-t border-b border-line">
+            {t.about.principles.map((p) => (
+              <div class="py-4">
+                <dt class="font-semibold text-ink">{p.label}</dt>
+                <dd class="mt-1 text-sm text-ink-muted">{p.detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="bg-surface-subtle/40">
+    <Container width="wide" class="py-12 sm:py-16">
+      <Heading as="h2" size="lg" class="text-ink">{t.about.rolesTitle}</Heading>
+      <Text size="body" tone="subtle" class="mt-2 max-w-2xl">{t.about.rolesIntro}</Text>
+
+      <ol class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {roles.map((role, idx) => (
+          <li
+            class:list={[
+              'rounded-xl border p-5',
+              idx === roles.length - 1
+                ? 'border-accent bg-surface-elevated text-accent'
+                : 'border-line bg-surface-elevated text-ink',
+            ]}
+          >
+            <span class="block text-xs font-medium tabular-nums text-ink-muted">0{idx + 1}</span>
+            <p class:list={['mt-2 text-base font-semibold tracking-tight', idx === roles.length - 1 && 'rz-serif-accent text-xl font-normal']}>
+              {role}
+            </p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="mt-10 flex flex-wrap gap-3">
+        <Button href={localizedPath('/contact/', locale)} variant="primary">{t.about.contactLink}</Button>
+        <Button href={localizedPath('/feed/', locale)} variant="secondary">{t.about.feedLink}</Button>
+      </div>
+    </Container>
+  </section>
+</Layout>

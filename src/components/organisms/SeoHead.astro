@@ -1,15 +1,12 @@
 ---
 /**
- * Organism: every SEO tag in <head>. That's the title, description, canonical,
- * robots, Open Graph, Twitter, and a JSON-LD @graph (Organization, WebSite, WebPage,
- * BreadcrumbList, and an optional FAQPage).
- *
- * Indexing: only production builds are indexable (see src/lib/site.ts). Staging and
- * dev always get noindex, and so does any page with "Hide from search engines" ticked.
+ * Organism: every SEO tag in <head> (title, description, canonical, hreflang alternates,
+ * robots, Open Graph, Twitter, and JSON-LD @graph).
  */
 import JsonLd from '../atoms/JsonLd.astro';
 import { getSiteSettings } from '../../lib/keystatic';
 import { absoluteUrl, isIndexable } from '../../lib/site';
+import { localizedPath, type Locale } from '../../lib/i18n';
 import {
   blogPostingNode,
   breadcrumbNode,
@@ -26,15 +23,13 @@ import {
 export interface SeoProps {
   title: string;
   description?: string;
-  /** Path or absolute URL of the social share image. */
   image?: string;
   noindex?: boolean;
   schemaType?: PageSchemaType;
   faqs?: Faq[];
-  /** Breadcrumb trail after "Home". Defaults to the current page for any non-home URL. */
   breadcrumbs?: Crumb[];
   language?: string;
-  /** Set on blog posts: switches og:type to article and adds BlogPosting structured data. */
+  alternates?: Array<{ lang: string; href: string }>;
   article?: {
     publishedTime: string;
     modifiedTime?: string;
@@ -46,33 +41,47 @@ export interface SeoProps {
 
 type Props = SeoProps;
 
-const { title, description, image, noindex = false, schemaType = 'WebPage', faqs = [], breadcrumbs, language = 'en', article } =
-  Astro.props;
+const {
+  title,
+  description,
+  image,
+  noindex = false,
+  schemaType = 'WebPage',
+  faqs = [],
+  breadcrumbs,
+  language = 'en',
+  alternates = [],
+  article,
+} = Astro.props;
 
+const locale: Locale = language === 'id' ? 'id' : 'en';
 const settings = await getSiteSettings();
-const siteName = settings?.agencyName || 'Standard Agency';
+const siteName = settings?.agencyName || 'rizzki.id';
 const site = Astro.site;
 const canonical = absoluteUrl(Astro.url.pathname, site);
-const home = absoluteUrl('/', site);
-const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const home = absoluteUrl(localizedPath('/', locale), site);
+const rootOrigin = absoluteUrl('/', site);
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '' || Astro.url.pathname === '/id' || Astro.url.pathname === '/id/';
 
 const shareImage = image || settings?.defaultOgImage || '';
 const shareImageUrl = shareImage ? absoluteUrl(shareImage, site) : undefined;
 const robots = !isIndexable() || noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
 
-const crumbs: Crumb[] = isHome ? [] : [{ name: 'Home', url: home }, ...(breadcrumbs ?? [{ name: title, url: canonical }])];
+const homeLabel = locale === 'id' ? 'Beranda' : 'Home';
+const crumbs: Crumb[] = isHome ? [] : [{ name: homeLabel, url: home }, ...(breadcrumbs ?? [{ name: title, url: canonical }])];
 const validFaqs = faqs.filter((f) => f.question?.trim() && f.answer?.trim());
+const siteDescription = (locale === 'id' ? settings?.siteDescriptionId : settings?.siteDescription) || settings?.siteDescription || undefined;
 
 const jsonLd = graph([
   organizationNode({
     name: siteName,
-    url: home,
-    description: settings?.siteDescription || undefined,
+    url: rootOrigin,
+    description: siteDescription,
     email: settings?.contactEmail || undefined,
     telephone: settings?.contactPhone || undefined,
     sameAs: (settings?.socialProfiles ?? []).filter((u): u is string => !!u),
   }),
-  websiteNode({ url: home, name: siteName, language }),
+  websiteNode({ url: rootOrigin, name: siteName, language }),
   webPageNode(
     { url: canonical, name: title, description, type: schemaType === 'FAQPage' ? 'WebPage' : schemaType, language },
     crumbs.length ? `${canonical}#breadcrumb` : undefined
@@ -98,9 +107,13 @@ const jsonLd = graph([
 <title>{title}</title>
 {description && <meta name="description" content={description} />}
 <link rel="canonical" href={canonical} />
+{alternates.map((alt) => (
+  <link rel="alternate" hreflang={alt.lang} href={alt.href} />
+))}
 <meta name="robots" content={robots} />
 
 <meta property="og:type" content={article ? 'article' : 'website'} />
+<meta property="og:locale" content={locale === 'id' ? 'id_ID' : 'en_US'} />
 {article && <meta property="article:published_time" content={article.publishedTime} />}
 {article?.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime} />}
 {article?.section && <meta property="article:section" content={article.section} />}

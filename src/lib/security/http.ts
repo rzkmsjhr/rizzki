@@ -71,9 +71,29 @@ export function assertSameOrigin(request: Request, requestUrl: URL, site: URL | 
   const origin = request.headers.get('origin');
   const allowed = new Set([requestUrl.origin]);
   if (site) allowed.add(site.origin);
+  // Honor runtime SITE_URL and the actual Host header (for 127.0.0.1 vs localhost in @astrojs/node).
+  const envSiteUrl = process.env.SITE_URL?.trim();
+  if (envSiteUrl) {
+    try {
+      allowed.add(new URL(envSiteUrl).origin);
+    } catch {
+      // ignore invalid runtime SITE_URL
+    }
+  }
+  const host = request.headers.get('host')?.trim();
+  if (host && /^[a-z0-9.:[\]-]+$/i.test(host)) {
+    const proto =
+      process.env.TRUST_PROXY === 'true'
+        ? (request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || requestUrl.protocol.replace(':', ''))
+        : requestUrl.protocol.replace(':', '');
+    if (proto === 'http' || proto === 'https') {
+      allowed.add(`${proto}://${host}`);
+    }
+  }
 
   if (origin) {
-    if (!allowed.has(origin)) throw new HttpError(403, 'Cross-origin request blocked.');
+    const normalized = origin.trim().replace(/\/+$/, '');
+    if (!allowed.has(normalized)) throw new HttpError(403, 'Cross-origin request blocked.');
     return;
   }
   if (request.headers.get('sec-fetch-site') !== 'same-origin') {
@@ -88,10 +108,10 @@ export function assertSameOrigin(request: Request, requestUrl: URL, site: URL | 
  */
 export function clientIp(request: Request, clientAddress: string | undefined): string {
   if (process.env.TRUST_PROXY === 'true') {
+    const cf = request.headers.get('cf-connecting-ip')?.trim();
+    if (cf) return cf;
     const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
     if (forwarded) return forwarded;
-    const cf = request.headers.get('cf-connecting-ip');
-    if (cf) return cf;
   }
   return clientAddress || 'unknown';
 }

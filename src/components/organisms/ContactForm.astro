@@ -1,0 +1,358 @@
+---
+/**
+ * Organism: bilingual contact form submitting JSON to POST /api/contact (Resend).
+ * Includes visible labels, 16px mobile inputs, honeypot field, optional Turnstile,
+ * and accessible validation / loading / success / error feedback.
+ */
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import Turnstile from '../atoms/Turnstile.astro';
+import { UI, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  embedded?: boolean;
+}
+
+const { locale, embedded = false } = Astro.props;
+const t = UI[locale];
+const formCopy = t.contact;
+const hasTurnstile = Boolean(PUBLIC_TURNSTILE_SITE_KEY);
+---
+
+<div class={embedded ? undefined : 'rounded-2xl border border-line bg-surface-elevated p-6 sm:p-8'}>
+  {!embedded && (
+    <>
+      <Heading as="h2" size="md" class="text-ink">{formCopy.formTitle}</Heading>
+      <Text size="sm" tone="muted" class="mt-1.5">{formCopy.formIntro}</Text>
+    </>
+  )}
+
+  <form
+    novalidate
+    data-contact-form
+    data-locale={locale}
+    data-sending={formCopy.sendingLabel}
+    data-submit={formCopy.submitLabel}
+    data-val-name={formCopy.validationName}
+    data-val-email={formCopy.validationEmail}
+    data-val-message={formCopy.validationMessage}
+    data-val-challenge={formCopy.validationChallenge}
+    data-val-turnstile={formCopy.validationTurnstile}
+    data-has-turnstile={hasTurnstile ? 'true' : 'false'}
+    data-lazy-challenge={embedded ? 'true' : 'false'}
+    data-challenge-loading={formCopy.challengeLoading}
+    data-challenge-error={formCopy.challengeError}
+    data-challenge-prefix={formCopy.challengeQuestionPrefix}
+    data-success={formCopy.successMessage}
+    data-error-fallback={formCopy.errorFallback}
+    data-network-error={formCopy.networkError}
+    class:list={[embedded ? 'space-y-5' : 'mt-6 space-y-5']}
+  >
+    <!-- Honeypot trap: hidden from users and assistive tech -->
+    <div class="sr-only" aria-hidden="true">
+      <label for="contact-website">Website</label>
+      <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div>
+        <label for="contact-name" class="mb-1.5 block text-sm font-medium text-ink">
+          {formCopy.nameLabel}
+        </label>
+        <input
+          id="contact-name"
+          name="name"
+          type="text"
+          required
+          minlength="2"
+          maxlength="100"
+          autocomplete="name"
+          placeholder={formCopy.namePlaceholder}
+          class="min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3.5 text-base text-ink placeholder:text-ink-muted"
+        />
+      </div>
+
+      <div>
+        <label for="contact-email" class="mb-1.5 block text-sm font-medium text-ink">
+          {formCopy.fieldEmailLabel}
+        </label>
+        <input
+          id="contact-email"
+          name="email"
+          type="email"
+          required
+          maxlength="160"
+          autocomplete="email"
+          inputmode="email"
+          placeholder={formCopy.fieldEmailPlaceholder}
+          class="min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3.5 text-base text-ink placeholder:text-ink-muted"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label for="contact-topic" class="mb-1.5 block text-sm font-medium text-ink">
+        {formCopy.topicLabel}
+      </label>
+      <select
+        id="contact-topic"
+        name="topic"
+        class="min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3.5 text-base text-ink"
+      >
+        {formCopy.topics.map((topic) => (
+          <option value={topic.value}>{topic.label}</option>
+        ))}
+      </select>
+    </div>
+
+    <div>
+      <label for="contact-message" class="mb-1.5 block text-sm font-medium text-ink">
+        {formCopy.messageLabel}
+      </label>
+      <textarea
+        id="contact-message"
+        name="message"
+        required
+        minlength="10"
+        maxlength="3000"
+        rows="5"
+        placeholder={formCopy.messagePlaceholder}
+        class="w-full rounded-lg border border-line-strong bg-surface px-3.5 py-3 text-base text-ink placeholder:text-ink-muted"
+      ></textarea>
+    </div>
+
+    {hasTurnstile ? (
+      <Turnstile appearance="always" theme="auto" />
+    ) : (
+      <div class="rounded-lg border border-line bg-surface p-4" data-challenge-box>
+        <div class="flex items-center justify-between gap-3">
+          <label for="contact-challenge" class="text-sm font-medium text-ink">
+            {formCopy.challengeLabel}
+          </label>
+          <button
+            type="button"
+            data-challenge-refresh
+            class="inline-flex min-h-10 items-center rounded-md px-2.5 text-xs font-medium text-accent hover:bg-surface-elevated transition-colors disabled:opacity-60"
+          >
+            {formCopy.challengeRefresh}
+          </button>
+        </div>
+        <div class="mt-2.5 flex flex-wrap items-center gap-3">
+          <span data-challenge-prompt class="text-sm text-ink-muted" aria-live="polite">
+            {formCopy.challengeLoading}
+          </span>
+          <input
+            id="contact-challenge"
+            name="challengeAnswer"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            required
+            maxlength="10"
+            placeholder={formCopy.challengePlaceholder}
+            class="min-h-11 w-28 rounded-lg border border-line-strong bg-surface-elevated px-3.5 text-base text-ink placeholder:text-ink-muted"
+          />
+        </div>
+        <input type="hidden" name="challengeToken" data-challenge-token />
+      </div>
+    )}
+
+    <div
+      data-form-status
+      role="status"
+      aria-live="polite"
+      hidden
+      class="rounded-lg border border-success-500/40 bg-success-500/10 px-4 py-3 text-sm text-ink"
+    ></div>
+
+    <div
+      data-form-error
+      role="alert"
+      hidden
+      class="rounded-lg border border-danger-500/40 bg-danger-500/10 px-4 py-3 text-sm text-ink"
+    ></div>
+
+    <button
+      type="submit"
+      data-form-submit
+      class="inline-flex min-h-11 w-full sm:w-auto items-center justify-center rounded-lg bg-accent-solid px-6 py-2.5 text-sm font-semibold text-accent-ink hover:bg-accent-solid-hover active:bg-brand-800 disabled:opacity-60 transition-colors"
+    >
+      {formCopy.submitLabel}
+    </button>
+  </form>
+</div>
+
+<script>
+  declare global {
+    interface Window {
+      turnstile?: {
+        getResponse?: () => string;
+        reset?: () => void;
+      };
+    }
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const submitBtn = form.querySelector<HTMLButtonElement>('[data-form-submit]');
+    const statusEl = form.querySelector<HTMLElement>('[data-form-status]');
+    const errorEl = form.querySelector<HTMLElement>('[data-form-error]');
+    const hasTurnstile = form.dataset.hasTurnstile === 'true';
+    const lazyChallenge = form.dataset.lazyChallenge === 'true';
+    const promptEl = form.querySelector<HTMLElement>('[data-challenge-prompt]');
+    const tokenInput = form.querySelector<HTMLInputElement>('[data-challenge-token]');
+    const answerInput = form.querySelector<HTMLInputElement>('#contact-challenge');
+    const refreshBtn = form.querySelector<HTMLButtonElement>('[data-challenge-refresh]');
+
+    const loadChallenge = async () => {
+      if (hasTurnstile || !promptEl || !tokenInput) return;
+      if (refreshBtn) refreshBtn.disabled = true;
+      promptEl.textContent = form.dataset.challengeLoading ?? 'Loading verification...';
+      tokenInput.value = '';
+      if (answerInput) answerInput.value = '';
+
+      try {
+        const res = await fetch('/api/contact-challenge', { cache: 'no-store' });
+        if (!res.ok) throw new Error('challenge-fetch-failed');
+        const data = (await res.json()) as { prompt?: string; token?: string };
+        if (!data.prompt || !data.token) throw new Error('challenge-invalid');
+        const prefix = form.dataset.challengePrefix ?? 'What is';
+        promptEl.textContent = `${prefix} ${data.prompt}?`;
+        tokenInput.value = data.token;
+      } catch {
+        promptEl.textContent = form.dataset.challengeError ?? 'Could not load verification. Try refreshing.';
+      } finally {
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    };
+
+    if (!hasTurnstile) {
+      if (lazyChallenge) {
+        form.addEventListener('contact-drawer:open', () => {
+          if (!tokenInput?.value) void loadChallenge();
+        });
+      } else {
+        void loadChallenge();
+      }
+      refreshBtn?.addEventListener('click', () => {
+        void loadChallenge();
+      });
+    }
+
+    const showError = (message: string) => {
+      if (statusEl) statusEl.hidden = true;
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+      }
+    };
+
+    const showSuccess = (message: string) => {
+      if (errorEl) errorEl.hidden = true;
+      if (statusEl) {
+        statusEl.textContent = message;
+        statusEl.hidden = false;
+      }
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (statusEl) statusEl.hidden = true;
+      if (errorEl) errorEl.hidden = true;
+
+      const data = new FormData(form);
+      const name = String(data.get('name') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim();
+      const topic = String(data.get('topic') ?? 'web');
+      const message = String(data.get('message') ?? '').trim();
+      const website = String(data.get('website') ?? '');
+
+      if (name.length < 2) {
+        showError(form.dataset.valName ?? 'Please enter your name.');
+        form.querySelector<HTMLInputElement>('#contact-name')?.focus();
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError(form.dataset.valEmail ?? 'Please enter a valid email address.');
+        form.querySelector<HTMLInputElement>('#contact-email')?.focus();
+        return;
+      }
+      if (message.length < 10) {
+        showError(form.dataset.valMessage ?? 'Please write a short message.');
+        form.querySelector<HTMLTextAreaElement>('#contact-message')?.focus();
+        return;
+      }
+
+      const payload: Record<string, string> = {
+        name,
+        email,
+        topic,
+        message,
+        website,
+        locale: form.dataset.locale === 'id' ? 'id' : 'en',
+      };
+
+      if (hasTurnstile) {
+        const turnstileToken =
+          window.turnstile?.getResponse?.() || String(data.get('cf-turnstile-response') ?? '');
+        if (!turnstileToken) {
+          showError(form.dataset.valTurnstile ?? 'Please complete the Cloudflare verification check.');
+          return;
+        }
+        payload.turnstileToken = turnstileToken;
+      } else {
+        const challengeToken = String(data.get('challengeToken') ?? '').trim();
+        const challengeAnswer = String(data.get('challengeAnswer') ?? '').trim();
+        if (!challengeToken || !challengeAnswer) {
+          showError(form.dataset.valChallenge ?? 'Please answer the human check question.');
+          answerInput?.focus();
+          return;
+        }
+        payload.challengeToken = challengeToken;
+        payload.challengeAnswer = challengeAnswer;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = form.dataset.sending ?? 'Sending...';
+      }
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+
+        if (!res.ok || !body.ok) {
+          const msg = body.error || form.dataset.errorFallback || 'Could not send your message.';
+          showError(msg);
+          if (hasTurnstile) {
+            window.turnstile?.reset?.();
+          } else if (msg.toLowerCase().includes('expired')) {
+            void loadChallenge();
+          }
+          return;
+        }
+
+        form.reset();
+        if (hasTurnstile) {
+          window.turnstile?.reset?.();
+        } else {
+          void loadChallenge();
+        }
+        showSuccess(form.dataset.success ?? 'Message sent.');
+      } catch {
+        showError(form.dataset.networkError ?? 'Network error.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = form.dataset.submit ?? 'Send message';
+        }
+      }
+    });
+  }
+</script>

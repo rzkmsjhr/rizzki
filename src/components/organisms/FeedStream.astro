@@ -1,0 +1,325 @@
+---
+/**
+ * Organism: searchable, filterable, sortable feed stream.
+ * Renders all entries statically for SEO and zero-JS readability, then enhances
+ * filtering and sorting client-side via data-* attributes (obfuscator-safe).
+ */
+import Badge from '../atoms/Badge.astro';
+import Button from '../atoms/Button.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import { formatFeedDate, parseFeedBlocks, type FeedEntry } from '../../lib/feed';
+import { UI, type FeedKind, type Locale } from '../../lib/i18n';
+
+interface Props {
+  entries: FeedEntry[];
+  tags: string[];
+  locale: Locale;
+}
+
+const { entries, tags, locale } = Astro.props;
+const t = UI[locale];
+const kinds: FeedKind[] = ['note', 'article', 'build', 'drop'];
+const total = entries.length;
+---
+
+<div data-feed-root data-locale={locale} data-total={total}>
+  {total === 0 ? (
+    <div class="rounded-xl border border-line bg-surface-elevated p-8 text-center">
+      <Heading as="h2" size="md">{t.feed.emptyCollectionTitle}</Heading>
+      <Text size="sm" tone="subtle" class="mt-2 max-w-md mx-auto">
+        {t.feed.emptyCollectionBody}
+      </Text>
+    </div>
+  ) : (
+    <>
+      <div class="rounded-xl border border-line bg-surface-elevated p-4 sm:p-5">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
+          <div class="md:col-span-8">
+            <label for="feed-search" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+              {t.feed.searchLabel}
+            </label>
+            <input
+              id="feed-search"
+              type="search"
+              autocomplete="off"
+              placeholder={t.feed.searchPlaceholder}
+              data-feed-search
+              class="min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3.5 text-base text-ink placeholder:text-ink-muted"
+            />
+          </div>
+
+          <div class="md:col-span-4">
+            <label for="feed-sort" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+              {t.feed.sortLabel}
+            </label>
+            <select
+              id="feed-sort"
+              data-feed-sort
+              class="min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3.5 text-base text-ink"
+            >
+              <option value="pinned">{t.feed.sortPinned}</option>
+              <option value="newest">{t.feed.sortNewest}</option>
+              <option value="oldest">{t.feed.sortOldest}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4" role="group" aria-label={t.feed.filterByType}>
+          <button
+            type="button"
+            aria-pressed="true"
+            data-feed-kind="all"
+            class="min-h-11 sm:min-h-9 rounded-full border px-3.5 text-sm font-medium transition-colors border-accent bg-accent-solid text-accent-ink aria-[pressed=false]:border-line aria-[pressed=false]:bg-surface aria-[pressed=false]:text-ink-body aria-[pressed=false]:hover:border-line-strong aria-[pressed=false]:hover:text-ink"
+          >
+            {t.feed.filterAll}
+          </button>
+          {kinds.map((kind) => (
+            <button
+              type="button"
+              aria-pressed="false"
+              data-feed-kind={kind}
+              class="min-h-11 sm:min-h-9 rounded-full border px-3.5 text-sm font-medium transition-colors border-accent bg-accent-solid text-accent-ink aria-[pressed=false]:border-line aria-[pressed=false]:bg-surface aria-[pressed=false]:text-ink-body aria-[pressed=false]:hover:border-line-strong aria-[pressed=false]:hover:text-ink"
+            >
+              {t.kind[kind]}
+            </button>
+          ))}
+        </div>
+
+        {tags.length > 0 && (
+          <div class="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label={t.feed.filterByTag}>
+            {tags.map((tag) => (
+              <button
+                type="button"
+                aria-pressed="false"
+                data-feed-tag={tag}
+                class="min-h-10 sm:min-h-8 rounded-md border px-2.5 text-xs font-medium transition-colors border-accent bg-surface-subtle text-accent aria-[pressed=false]:border-line aria-[pressed=false]:bg-transparent aria-[pressed=false]:text-ink-muted aria-[pressed=false]:hover:border-line-strong aria-[pressed=false]:hover:text-ink"
+              >
+                #{tag}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <p
+          aria-live="polite"
+          data-feed-count
+          data-template-en="Showing {v} of {t} posts"
+          data-template-id="Menampilkan {v} dari {t} tulisan"
+          class="text-xs font-medium tabular-nums text-ink-muted"
+        >
+          {t.feed.showingCount(total, total)}
+        </p>
+        <button
+          type="button"
+          data-feed-reset
+          hidden
+          class="min-h-10 rounded-lg border border-line-strong bg-surface-elevated px-3 text-xs font-medium text-ink hover:border-accent hover:text-accent transition-colors"
+        >
+          {t.feed.resetFilters}
+        </button>
+      </div>
+
+      <div data-feed-list class="mt-6 divide-y divide-line border-t border-b border-line">
+        {entries.map((entry) => {
+          const blocks = entry.kind === 'article' ? [] : parseFeedBlocks(entry.body);
+          const searchText = [entry.title, entry.summary, entry.body, entry.tags.join(' '), t.kind[entry.kind]].join(' ').toLowerCase();
+          return (
+            <article
+              id={entry.slug}
+              data-feed-item
+              data-kind={entry.kind}
+              data-date={entry.publishedAt}
+              data-pinned={entry.pinned ? '1' : '0'}
+              data-tags={entry.tags.join(',')}
+              data-search-text={searchText}
+              class="py-8 sm:py-10 scroll-mt-24"
+            >
+              <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                <span class="font-semibold uppercase tracking-[0.08em] text-accent">
+                  {t.kind[entry.kind]}
+                </span>
+                <span class="text-ink-muted" aria-hidden="true">/</span>
+                <time datetime={entry.publishedAt} class="tabular-nums text-ink-muted">
+                  {formatFeedDate(entry.publishedAt, locale)}
+                </time>
+                {entry.kind === 'article' && (
+                  <>
+                    <span class="text-ink-muted" aria-hidden="true">/</span>
+                    <span class="tabular-nums text-ink-muted">
+                      {entry.readingMinutes} {t.feed.readingMinSuffix}
+                    </span>
+                  </>
+                )}
+                {entry.pinned && (
+                  <Badge variant="label">{t.feed.pinnedLabel}</Badge>
+                )}
+                {entry.draft && (
+                  <Badge variant="label">Draft</Badge>
+                )}
+              </div>
+
+              <Heading as="h2" size="lg" class="mt-3 text-ink">
+                {entry.kind === 'article' ? (
+                  <a href={entry.url} class="hover:text-accent transition-colors">
+                    {entry.title}
+                  </a>
+                ) : (
+                  entry.title
+                )}
+              </Heading>
+
+              {entry.summary && (
+                <Text size="lead" tone="muted" class="mt-3 max-w-2xl">
+                  {entry.summary}
+                </Text>
+              )}
+
+              {entry.kind !== 'article' && blocks.length > 0 && (
+                <div class="mt-4 max-w-2xl space-y-3 text-[0.95rem] leading-relaxed text-ink-body">
+                  {blocks.map((block) =>
+                    block.type === 'heading' ? (
+                      <h3 class="pt-2 text-base font-semibold text-ink">{block.text}</h3>
+                    ) : block.type === 'list' ? (
+                      <ul class="list-disc space-y-1.5 pl-5">
+                        {block.items.map((item) => <li>{item}</li>)}
+                      </ul>
+                    ) : (
+                      <p>{block.text}</p>
+                    )
+                  )}
+                </div>
+              )}
+
+              <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap gap-1.5">
+                  {entry.tags.map((tag) => (
+                    <span class="rounded-md border border-line bg-surface-subtle px-2 py-0.5 text-xs font-medium text-ink-muted">
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+
+                {entry.externalUrl ? (
+                  <Button href={entry.externalUrl} variant="link" rel="noopener noreferrer">
+                    {t.feed.openExternal}
+                  </Button>
+                ) : entry.kind === 'article' ? (
+                  <Button href={entry.url} variant="secondary" size="sm">
+                    {t.feed.readFull}
+                  </Button>
+                ) : null}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div
+        data-feed-empty
+        hidden
+        class="mt-6 rounded-xl border border-line bg-surface-elevated p-8 text-center"
+      >
+        <Heading as="h2" size="md">{t.feed.emptyFilterTitle}</Heading>
+        <Text size="sm" tone="subtle" class="mt-2 max-w-md mx-auto">
+          {t.feed.emptyFilterBody}
+        </Text>
+        <button
+          type="button"
+          data-feed-reset-inline
+          class="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-solid px-5 text-sm font-semibold text-accent-ink hover:bg-accent-solid-hover transition-colors"
+        >
+          {t.feed.resetFilters}
+        </button>
+      </div>
+    </>
+  )}
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-feed-root]');
+  if (root) {
+    const searchInput = root.querySelector<HTMLInputElement>('[data-feed-search]');
+    const sortSelect = root.querySelector<HTMLSelectElement>('[data-feed-sort]');
+    const kindButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-feed-kind]'));
+    const tagButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-feed-tag]'));
+    const countEl = root.querySelector<HTMLElement>('[data-feed-count]');
+    const listEl = root.querySelector<HTMLElement>('[data-feed-list]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-feed-empty]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-feed-reset]');
+    const resetInlineBtn = root.querySelector<HTMLButtonElement>('[data-feed-reset-inline]');
+    const items = listEl ? Array.from(listEl.querySelectorAll<HTMLElement>('[data-feed-item]')) : [];
+    const locale = root.dataset.locale === 'id' ? 'id' : 'en';
+    const total = items.length;
+
+    let activeKind = 'all';
+    let activeTag = '';
+
+    const update = () => {
+      const query = (searchInput?.value ?? '').trim().toLowerCase();
+      const sortMode = sortSelect?.value ?? 'pinned';
+
+      const sorted = [...items].sort((a, b) => {
+        if (sortMode === 'pinned') {
+          const pinDiff = Number(b.dataset.pinned ?? 0) - Number(a.dataset.pinned ?? 0);
+          if (pinDiff !== 0) return pinDiff;
+          return (b.dataset.date ?? '').localeCompare(a.dataset.date ?? '');
+        }
+        if (sortMode === 'oldest') {
+          return (a.dataset.date ?? '').localeCompare(b.dataset.date ?? '');
+        }
+        return (b.dataset.date ?? '').localeCompare(a.dataset.date ?? '');
+      });
+
+      let visible = 0;
+      for (const item of sorted) {
+        const kindMatch = activeKind === 'all' || item.dataset.kind === activeKind;
+        const itemTags = (item.dataset.tags ?? '').split(',').filter(Boolean);
+        const tagMatch = !activeTag || itemTags.includes(activeTag);
+        const textMatch = !query || (item.dataset.searchText ?? '').includes(query);
+        const show = kindMatch && tagMatch && textMatch;
+        item.hidden = !show;
+        if (show) visible += 1;
+        listEl?.appendChild(item);
+      }
+
+      const filtered = query !== '' || activeKind !== 'all' || activeTag !== '' || sortMode !== 'pinned';
+      if (resetBtn) resetBtn.hidden = !filtered;
+      if (emptyEl) emptyEl.hidden = visible > 0;
+      if (listEl) listEl.hidden = visible === 0;
+      if (countEl) {
+        const tpl = locale === 'id' ? countEl.dataset.templateId : countEl.dataset.templateEn;
+        if (tpl) countEl.textContent = tpl.replace('{v}', String(visible)).replace('{t}', String(total));
+      }
+    };
+
+    const setKind = (next: string) => {
+      activeKind = next;
+      kindButtons.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.feedKind === next ? 'true' : 'false'));
+      update();
+    };
+
+    const setTag = (next: string) => {
+      activeTag = activeTag === next ? '' : next;
+      tagButtons.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.feedTag === activeTag ? 'true' : 'false'));
+      update();
+    };
+
+    const resetAll = () => {
+      if (searchInput) searchInput.value = '';
+      if (sortSelect) sortSelect.value = 'pinned';
+      activeTag = '';
+      tagButtons.forEach((btn) => btn.setAttribute('aria-pressed', 'false'));
+      setKind('all');
+    };
+
+    searchInput?.addEventListener('input', update);
+    sortSelect?.addEventListener('change', update);
+    kindButtons.forEach((btn) => btn.addEventListener('click', () => setKind(btn.dataset.feedKind ?? 'all')));
+    tagButtons.forEach((btn) => btn.addEventListener('click', () => setTag(btn.dataset.feedTag ?? '')));
+    resetBtn?.addEventListener('click', resetAll);
+    resetInlineBtn?.addEventListener('click', resetAll);
+  }
+</script>

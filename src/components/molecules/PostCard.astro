@@ -2,8 +2,6 @@
 /**
  * Molecule: a blog post teaser. The whole card is one link (the heading's link is
  * stretched over the card), so there's a single tab stop per post.
- *
- * Sizes:  default (grid card) · featured (wide, cover beside the text on large screens)
  */
 import Badge from '../atoms/Badge.astro';
 import Heading from '../atoms/Heading.astro';
@@ -18,17 +16,16 @@ const media = cva('shrink-0', {
 });
 
 const body = cva('flex flex-1 flex-col', {
-  variants: { featured: { true: 'p-8 sm:p-10 lg:justify-center', false: 'p-6' } },
+  variants: { featured: { true: 'p-6 sm:p-10 lg:justify-center', false: 'p-6' } },
 });
 
-// Typographic cover for posts without an image, one tone per category.
 const placeholder = cva('flex h-full w-full items-end p-6', {
   variants: {
     category: {
       engineering: 'bg-neutral-900 text-white',
-      design: 'bg-brand-600 text-white',
-      strategy: 'bg-brand-50 text-brand-900',
-      'case-notes': 'bg-neutral-100 text-neutral-900',
+      design: 'bg-accent-solid text-accent-ink',
+      strategy: 'bg-surface-subtle text-ink',
+      'case-notes': 'bg-surface-subtle text-ink',
     },
   },
   defaultVariants: { category: 'case-notes' },
@@ -37,7 +34,6 @@ const placeholder = cva('flex h-full w-full items-end p-6', {
 interface Props {
   post: Post;
   featured?: boolean;
-  /** Heading level: h2 in a top-level list, h3 under another heading (e.g. "Related posts"). */
   as?: 'h2' | 'h3';
 }
 
@@ -61,7 +57,7 @@ const { post, featured = false, as = 'h2' } = Astro.props;
       />
     ) : (
       <div class={placeholder({ category: post.category })} aria-hidden="true">
-        <span class="text-2xl font-extrabold tracking-tight opacity-90">{post.categoryLabel}</span>
+        <span class="text-2xl font-bold tracking-tight opacity-90">{post.categoryLabel}</span>
       </div>
     )}
   </div>
@@ -73,7 +69,7 @@ const { post, featured = false, as = 'h2' } = Astro.props;
       {post.draft && <Badge variant="label">Draft</Badge>}
     </div>
     <Heading as={as} size={featured ? 'lg' : 'sm'} class="mb-3">
-      <a href={post.url} class="after:absolute after:inset-0 group-hover:text-brand-700 transition-colors">{post.title}</a>
+      <a href={post.url} class="after:absolute after:inset-0 group-hover:text-accent transition-colors">{post.title}</a>
     </Heading>
     <Text size={featured ? 'lead' : 'sm'} class="mb-6">{post.excerpt}</Text>
     <PostMeta

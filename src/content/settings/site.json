@@ -1,10 +1,20 @@
 {
   "agencyName": "rizzki.id",
-  "tagline": "",
-  "contactEmail": "",
+  "tagline": "10+ years in IT. Your next digital and IT partner.",
+  "taglineId": "10+ tahun di dunia IT. Partner digital dan IT Anda berikutnya.",
+  "contactEmail": "workwith.rizzki@gmail.com",
   "contactPhone": "",
+  "whatsappUrl": "https://wa.me/6282141664133",
+  "whatsappLabel": "wa.me/+6282141664133",
   "location": "",
-  "siteDescription": "",
+  "siteDescription": "rizzki.id is Rizki's personal site: 10+ years battle-tested across backend, frontend, fullstack engineering, tech leadership, project management, and IT mentoring.",
+  "siteDescriptionId": "rizzki.id adalah situs pribadi Rizki: pengalaman 10+ tahun teruji di backend, frontend, fullstack, tech lead, manajemen proyek, dan mentoring IT.",
+  "bioEn": "With 10+ years battle-tested in the IT field, I help businesses build the right digital tools, optimize workflows, and deliver projects directly without unnecessary layers.",
+  "bioId": "Dengan pengalaman 10+ tahun yang teruji di bidang IT, saya membantu bisnis membangun alat digital yang tepat, mengoptimalkan alur kerja, dan menjalankan proyek secara langsung tanpa lapisan rumit.",
   "defaultOgImage": "",
-  "socialProfiles": []
+  "socialProfiles": [
+    "https://www.linkedin.com/in/rizki-masjahri/",
+    "https://github.com/rzkmsjhr",
+    "https://www.instagram.com/rizkimasjahri/"
+  ]
 }

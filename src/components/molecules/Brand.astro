@@ -23,6 +23,6 @@ const Tag = href ? 'a' : 'div';
 ---
 
 <Tag href={href} class="flex items-center gap-2.5">
-  <LogoMark letter={name.charAt(0).toUpperCase()} size={size} tone={tone} />
+  <LogoMark size={size} tone={tone} />
   <span class={nameVariants({ size, tone })}>{name}</span>
 </Tag>

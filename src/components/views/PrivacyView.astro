@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Container from '../atoms/Container.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import { localizedPath, UI, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+---
+
+<Layout
+  title={t.privacy.seoTitle}
+  description={t.privacy.seoDescription}
+  locale={locale}
+  currentPath={localizedPath('/privacy/', locale)}
+  schemaType="WebPage"
+>
+  <Container width="prose" class="py-12 sm:py-16">
+    <Heading as="h1" size="2xl" class="text-ink">{t.privacy.heading}</Heading>
+    <p class="mt-2 text-xs font-medium tabular-nums text-ink-muted">{t.privacy.updated}</p>
+    <Text size="lead" tone="subtle" class="mt-5">{t.privacy.intro}</Text>
+
+    <div class="mt-10 space-y-8 border-t border-line pt-8">
+      {t.privacy.sections.map((section) => (
+        <section>
+          <Heading as="h2" size="md" class="text-ink">{section.title}</Heading>
+          <div class="mt-3 space-y-3">
+            {section.paragraphs.map((paragraph) => (
+              <Text size="body" tone="muted">{paragraph}</Text>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </Container>
+</Layout>

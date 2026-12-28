@@ -1,0 +1,19 @@
+{
+  "slug": "building-the-right-tool-in-the-ai-era",
+  "kind": "article",
+  "publishedAt": "2026-12-27",
+  "tags": ["ai-era", "architecture", "strategy"],
+  "pinned": false,
+  "draft": false,
+  "externalUrl": "",
+  "en": {
+    "title": "Building the right tool matters more than generating code faster",
+    "summary": "In the AI era you can build software yourself in a weekend, which makes choosing the right architecture and workflow more important than ever.",
+    "body": "We live in the AI era. You do not just buy software anymore; sometimes you can generate a working prototype yourself in an afternoon. That changes what slows businesses down.\n\n## Speed without direction creates expensive tools\n\nGenerating code is cheap now. Maintaining the wrong data model, repeating manual steps across three spreadsheets, or shipping an insecure internal tool is still very expensive.\n\n## The questions I ask before writing code\n\n- Which part of the workflow actually wastes hours every week?\n- Should this be bought, configured from an existing tool, or custom built?\n- Who maintains it six months from now once the initial excitement wears off?\n\n## Enablement beats hype\n\nMy role is not to sell more software layers. With 10+ years across engineering and project management, I help teams validate the right tool, wire it cleanly into how they already work, and mentor the people who run it."
+  },
+  "id": {
+    "title": "Membangun alat yang tepat lebih penting daripada menulis kode lebih cepat",
+    "summary": "Di era AI siapa pun bisa membuat software dalam akhir pekan, sehingga memilih arsitektur dan alur kerja yang benar jadi jauh lebih krusial.",
+    "body": "Kita hidup di era AI. Anda tidak lagi sekadar membeli software; kadang prototipe sudah bisa dibuat sendiri dalam satu sore. Hal itu mengubah faktor utama yang menghambat bisnis.\n\n## Kecepatan tanpa arah menghasilkan alat yang mahal\n\nMenghasilkan kode kini murah. Merawat struktur data yang keliru, mengulang kerja manual di tiga spreadsheet, atau meluncurkan alat internal yang tidak aman tetap sangat mahal.\n\n## Pertanyaan yang saya ajukan sebelum menulis kode\n\n- Bagian alur kerja mana yang benar-benar menghabiskan waktu setiap minggu?\n- Apakah ini sebaiknya dibeli, dikonfigurasi dari alat yang ada, atau dibangun khusus?\n- Siapa yang akan merawatnya enam bulan ke depan setelah fase awal selesai?\n\n## Fokus pada eksekusi yang tepat\n\nPeran saya bukan menjual lapisan software tambahan. Dengan pengalaman 10+ tahun di rekayasa dan manajemen proyek, saya membantu tim memvalidasi alat yang tepat, menghubungkannya dengan cara kerja nyata, dan membimbing orang yang menjalankannya."
+  }
+}

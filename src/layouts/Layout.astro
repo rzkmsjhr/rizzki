@@ -3,49 +3,92 @@ import Header from '../components/organisms/Header.astro';
 import Footer from '../components/organisms/Footer.astro';
 import Analytics from '../components/organisms/Analytics.astro';
 import SeoHead, { type SeoProps } from '../components/organisms/SeoHead.astro';
+import { alternateLinks, UI, type Locale } from '../lib/i18n';
 import '../styles/global.css';
 
 interface Props extends Partial<SeoProps> {
-  /**
-   * Optional Keystatic page slug for the rendered entry.
-   */
   pageSlug?: string;
+  locale?: Locale;
+  currentPath?: string;
+  includeAlternates?: boolean;
 }
 
 const {
-  title = 'Astro + Keystatic Starter',
-  description = 'Static-first website starter built with Astro, Keystatic CMS, and Tailwind CSS.',
+  title = 'rizzki.id',
+  description = 'Personal hub, bilingual feed, and independent web projects.',
   pageSlug: _pageSlug,
-  language = 'en',
+  locale = 'en',
+  currentPath,
+  includeAlternates = true,
+  language,
+  alternates,
   ...seo
 } = Astro.props;
+
+const resolvedLang = language ?? locale;
+const resolvedPath = currentPath ?? Astro.url.pathname;
+const resolvedAlternates = alternates ?? (includeAlternates ? alternateLinks(resolvedPath, Astro.site) : []);
+const t = UI[locale];
 ---
 
 <!doctype html>
-<html lang={language} class="scroll-smooth">
+<html lang={resolvedLang}>
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        var s = localStorage.getItem('color-scheme');
+        if (s === 'light' || s === 'dark') {
+          var m = document.querySelector('meta[name="color-scheme"]');
+          if (m) m.content = s;
+        }
+      } catch (e) {}
+    </script>
     <Analytics />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
-    <SeoHead title={title} description={description} language={language} {...seo} />
+    <SeoHead
+      title={title}
+      description={description}
+      language={resolvedLang}
+      alternates={resolvedAlternates}
+      {...seo}
+    />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <slot name="head" />
 
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="min-h-screen flex flex-col">
-    <Header />
-    <main class="flex-grow">
+  <body class="min-h-dvh flex flex-col bg-surface text-ink-body">
+    <div class="rz-scroll-progress" aria-hidden="true"></div>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-accent-solid focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-accent-ink"
+    >
+      {t.skipToContent}
+    </a>
+    <Header locale={locale} currentPath={resolvedPath} />
+    <main id="main-content" class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} currentPath={resolvedPath} />
+    <script>
+      if (window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+        document.querySelectorAll<HTMLElement>('[data-spotlight-card]').forEach((card) => {
+          card.addEventListener('pointermove', (event) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+          }, { passive: true });
+        });
+      }
+    </script>
   </body>
 </html>

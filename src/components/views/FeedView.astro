@@ -1,0 +1,40 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Container from '../atoms/Container.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import FeedStream from '../organisms/FeedStream.astro';
+import { getAllFeedEntries, getFeedTags } from '../../lib/feed';
+import { localizedPath, UI, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+const entries = await getAllFeedEntries(locale);
+const tags = getFeedTags(entries);
+---
+
+<Layout
+  title={t.feed.seoTitle}
+  description={t.feed.seoDescription}
+  locale={locale}
+  currentPath={localizedPath('/feed/', locale)}
+  schemaType="CollectionPage"
+>
+  <Container width="wide" class="py-12 sm:py-16">
+    <header class="mb-8 sm:mb-10">
+      <div class="flex flex-wrap items-baseline gap-3">
+        <Heading as="h1" size="2xl" class="text-ink">{t.feed.heading}</Heading>
+        <span class="text-sm font-medium tabular-nums text-ink-muted">[{entries.length}]</span>
+      </div>
+      <Text size="lead" tone="subtle" class="mt-3 max-w-2xl">
+        {t.feed.intro}
+      </Text>
+    </header>
+
+    <FeedStream entries={entries} tags={tags} locale={locale} />
+  </Container>
+</Layout>

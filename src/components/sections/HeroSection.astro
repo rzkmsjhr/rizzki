@@ -92,14 +92,14 @@ const {
       <div class:list={['lg:col-span-5', layout === 'split-left' && 'lg:order-1']}>
         <Card variant="inverse" padding="lg" radius="2xl" class="relative">
           <div class="flex items-center justify-between pb-6 border-b border-neutral-800">
-            <span class="text-xs font-mono uppercase tracking-wider text-neutral-400">Project Engine</span>
+            <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-400">Project Engine</span>
             <StatusDot ring class="w-2.5 h-2.5" />
           </div>
           <div class="my-8">
             <p class="text-4xl sm:text-5xl font-black tracking-tight text-white">{featuredMetricNumber}</p>
             <p class="text-sm font-medium text-neutral-300 mt-2">{featuredMetricLabel}</p>
           </div>
-          <dl class="pt-6 border-t border-neutral-800/80 space-y-3 text-xs font-mono">
+          <dl class="pt-6 border-t border-neutral-800/80 space-y-3 text-xs">
             <div class="flex items-center justify-between">
               <dt class="text-neutral-400">Architecture</dt>
               <dd class="text-neutral-200 font-semibold">Astro + Keystatic</dd>

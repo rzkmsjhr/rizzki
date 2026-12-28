@@ -1,0 +1,114 @@
+---
+/**
+ * Organism: 2x2 interactive capabilities grid with custom geometric SVG diagrams
+ * and native <details> disclosures showing concrete deliverables per area.
+ */
+import Container from '../atoms/Container.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import { UI, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+---
+
+<section class="border-b border-line bg-surface">
+  <Container class="py-16 sm:py-24">
+    <div class="max-w-3xl rz-reveal">
+      <Heading as="h2" class="rz-giant-heading text-ink">
+        {t.home.capabilitiesHeading}<span class="rz-serif-accent font-normal text-accent">{t.home.capabilitiesAccent}</span>
+      </Heading>
+      <Text size="lead" tone="subtle" class="mt-4 max-w-2xl">
+        {t.home.capabilitiesIntro}
+      </Text>
+    </div>
+
+    <div class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
+      {t.home.capabilities.map((cap) => (
+        <article
+          data-spotlight-card
+          class="rz-spotlight-card rz-reveal flex flex-col justify-between rounded-2xl border border-line bg-surface-elevated p-6 sm:p-8"
+        >
+          <div>
+            <div class="flex items-start justify-between gap-4">
+              <span class="text-xs font-semibold tabular-nums text-ink-muted">{cap.index}</span>
+
+              {cap.key === 'web' && (
+                <svg width="56" height="40" viewBox="0 0 56 40" fill="none" class="text-ink-muted shrink-0" aria-hidden="true">
+                  <rect x="2" y="3" width="52" height="34" rx="5" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.3"></rect>
+                  <line x1="2" y1="12" x2="54" y2="12" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2"></line>
+                  <rect x="8" y="18" width="18" height="13" rx="2" stroke="var(--rz-accent)" stroke-width="1.4"></rect>
+                  <line x1="31" y1="20" x2="48" y2="20" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.6" stroke-linecap="round"></line>
+                  <line x1="31" y1="26" x2="44" y2="26" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"></line>
+                </svg>
+              )}
+
+              {cap.key === 'ai' && (
+                <svg width="56" height="40" viewBox="0 0 56 40" fill="none" class="text-ink-muted shrink-0" aria-hidden="true">
+                  <circle cx="10" cy="20" r="4" stroke="currentColor" stroke-width="1.4"></circle>
+                  <rect x="22" y="6" width="12" height="10" rx="2.5" stroke="var(--rz-accent)" stroke-width="1.5"></rect>
+                  <rect x="22" y="24" width="12" height="10" rx="2.5" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.3"></rect>
+                  <circle cx="46" cy="20" r="4.5" fill="var(--rz-accent)"></circle>
+                  <path d="M14 19L22 11M34 11L42 18M14 21L22 29M34 29L42 22" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.2"></path>
+                </svg>
+              )}
+
+              {cap.key === 'lead' && (
+                <svg width="56" height="40" viewBox="0 0 56 40" fill="none" class="text-ink-muted shrink-0" aria-hidden="true">
+                  <path d="M28 4L50 15L28 26L6 15L28 4Z" stroke="var(--rz-accent)" stroke-width="1.5" stroke-linejoin="round"></path>
+                  <path d="M6 21L28 32L50 21" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M6 27L28 38L50 27" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              )}
+
+              {cap.key === 'pm' && (
+                <svg width="56" height="40" viewBox="0 0 56 40" fill="none" class="text-ink-muted shrink-0" aria-hidden="true">
+                  <line x1="6" y1="10" x2="50" y2="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="4" stroke-linecap="round"></line>
+                  <line x1="6" y1="10" x2="26" y2="10" stroke="var(--rz-accent)" stroke-width="4" stroke-linecap="round"></line>
+                  <line x1="6" y1="21" x2="50" y2="21" stroke="currentColor" stroke-opacity="0.25" stroke-width="4" stroke-linecap="round"></line>
+                  <line x1="16" y1="21" x2="40" y2="21" stroke="currentColor" stroke-opacity="0.65" stroke-width="4" stroke-linecap="round"></line>
+                  <line x1="6" y1="32" x2="50" y2="32" stroke="currentColor" stroke-opacity="0.25" stroke-width="4" stroke-linecap="round"></line>
+                  <line x1="30" y1="32" x2="49" y2="32" stroke="var(--rz-accent)" stroke-width="4" stroke-linecap="round"></line>
+                </svg>
+              )}
+            </div>
+
+            <Heading as="h3" size="md" class="mt-6 text-ink">
+              {cap.title}
+            </Heading>
+            <Text size="sm" tone="muted" class="mt-2.5">
+              {cap.summary}
+            </Text>
+          </div>
+
+          <details class="rz-disclosure mt-6 border-t border-line pt-4">
+            <summary class="flex min-h-10 items-center justify-between gap-3 text-sm font-medium text-ink hover:text-accent transition-colors">
+              <span>{cap.toggleOpen}</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <line x1="3" y1="8" x2="13" y2="8"></line>
+                <line x1="8" y1="3" x2="8" y2="13" data-plus-v></line>
+              </svg>
+            </summary>
+            <div class="mt-3 pt-2">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted mb-2.5">
+                {t.home.capabilitiesDeliverablesLabel}
+              </p>
+              <ul class="space-y-1.5 text-sm text-ink-body">
+                {cap.deliverables.map((item) => (
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-2 h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden="true"></span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        </article>
+      ))}
+    </div>
+  </Container>
+</section>

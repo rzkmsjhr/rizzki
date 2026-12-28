@@ -1,12 +1,6 @@
 ---
 /**
- * Atom: a short inline label.
- *
- * Variants:
- *  - tag     neutral chip for categories ("Engineering", "Web Application")
- *  - label   small uppercase chip ("Speed", "Craft")
- *  - status  rounded pill with a status dot ("Now booking Q3")
- *  - brand   rounded brand pill for featured items ("Featured")
+ * Atom: short inline label. Theme-adaptive tokens ensure contrast in dark and light modes.
  */
 import StatusDot from './StatusDot.astro';
 import { cn, cva, type VariantProps } from '../../lib/cn';
@@ -14,11 +8,10 @@ import { cn, cva, type VariantProps } from '../../lib/cn';
 export const badgeVariants = cva('inline-flex items-center', {
   variants: {
     variant: {
-      tag: 'px-2.5 py-0.5 rounded text-[11px] font-semibold bg-neutral-100 text-neutral-700',
-      label: 'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-neutral-200 text-neutral-800',
-      status:
-        'gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-neutral-100 text-neutral-800 border border-neutral-200',
-      brand: 'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-500 text-white',
+      tag: 'px-2.5 py-0.5 rounded-md text-xs font-medium bg-surface-subtle text-ink-body border border-line',
+      label: 'px-2 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-[0.08em] bg-surface-subtle text-ink border border-line',
+      status: 'gap-2 px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-subtle text-ink border border-line',
+      brand: 'px-2.5 py-0.5 rounded-md text-xs font-semibold bg-accent-solid text-accent-ink',
     },
   },
   defaultVariants: { variant: 'tag' },

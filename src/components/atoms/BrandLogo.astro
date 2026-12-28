@@ -1,0 +1,59 @@
+---
+/**
+ * Atom: bespoke geometric vector wordmark for "rizzki" with an emphasized
+ * double-z centerpiece rendered in the theme-adaptive accent token.
+ */
+import { cn } from '../../lib/cn';
+
+interface Props {
+  size?: 'sm' | 'md' | 'lg' | 'full';
+  accentColor?: string;
+  class?: string;
+}
+
+const { size = 'sm', accentColor = 'var(--rz-accent)', class: className } = Astro.props;
+
+const sizeClass = {
+  sm: 'h-[22px] w-auto',
+  md: 'h-[28px] w-auto',
+  lg: 'h-[36px] w-auto',
+  full: 'w-full h-auto',
+}[size];
+---
+
+<svg
+  viewBox="0 0 101 32"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  class={cn(sizeClass, 'block shrink-0', className)}
+  aria-hidden="true"
+>
+  <!-- r -->
+  <path
+    d="M2 10H5.6V13.4C6.9 11.1 9.1 10 12.2 10H14V13.7H11.8C8.1 13.7 5.6 15.9 5.6 19.6V28H2V10Z"
+    fill="currentColor"
+  />
+
+  <!-- i -->
+  <rect x="17.5" y="4" width="3.6" height="3.6" rx="0.6" fill="currentColor" />
+  <rect x="17.5" y="10" width="3.6" height="18" fill="currentColor" />
+
+  <!-- Emphasized double-z centerpiece -->
+  <g fill={accentColor}>
+    <!-- First z (heavy bar + slight vertical overshoot) -->
+    <polygon points="26,9 46.8,9 46.8,13.2 33.2,23.8 46.8,23.8 46.8,28 26,28 26,23.8 39.6,13.2 26,13.2" />
+    <!-- Second z (matched parallel diagonal, tight 2.4px channel) -->
+    <polygon points="49.2,9 70,9 70,13.2 56.4,23.8 70,23.8 70,28 49.2,28 49.2,23.8 62.8,13.2 49.2,13.2" />
+  </g>
+
+  <!-- k -->
+  <rect x="75" y="4" width="3.6" height="24" fill="currentColor" />
+  <path
+    d="M78.6 18.4L86.8 10H91.6L83.2 18.6L92 28H87L80.4 20.9L78.6 22.6V18.4Z"
+    fill="currentColor"
+  />
+
+  <!-- i -->
+  <rect x="95.2" y="4" width="3.6" height="3.6" rx="0.6" fill="currentColor" />
+  <rect x="95.2" y="10" width="3.6" height="18" fill="currentColor" />
+</svg>

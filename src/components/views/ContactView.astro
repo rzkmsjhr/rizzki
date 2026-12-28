@@ -1,0 +1,183 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Container from '../atoms/Container.astro';
+import Heading from '../atoms/Heading.astro';
+import Text from '../atoms/Text.astro';
+import ContactForm from '../organisms/ContactForm.astro';
+import { getSiteSettings } from '../../lib/keystatic';
+import { localizedPath, socialProfileLabel, UI, type Locale } from '../../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+const settings = await getSiteSettings();
+const email = settings?.contactEmail?.trim() || '';
+const whatsappUrl = settings?.whatsappUrl?.trim() || '';
+const whatsappLabel = settings?.whatsappLabel?.trim() || whatsappUrl;
+const location = settings?.location?.trim() || '';
+const socialProfiles = (settings?.socialProfiles ?? []).filter((u): u is string => Boolean(u?.trim()));
+---
+
+<Layout
+  title={t.contact.seoTitle}
+  description={t.contact.seoDescription}
+  locale={locale}
+  currentPath={localizedPath('/contact/', locale)}
+  schemaType="ContactPage"
+>
+  <Container width="wide" class="py-16 sm:py-24">
+    <div class="max-w-2xl">
+      <Heading as="h1" size="display" class="text-ink">
+        {t.contact.heading}<span class="rz-serif-accent font-normal text-accent -mr-[0.03em]">{t.contact.headingAccent}</span>.
+      </Heading>
+      <Text size="lead" tone="subtle" class="mt-5 max-w-xl">
+        {t.contact.intro}
+      </Text>
+
+      <div class="mt-8">
+        <button
+          type="button"
+          data-contact-drawer-open
+          aria-controls="contact-form-dialog"
+          aria-expanded="false"
+          class="rz-roll inline-flex min-h-12 items-center justify-center rounded-lg bg-accent-solid px-6 py-3 text-sm font-semibold text-accent-ink hover:bg-accent-solid-hover active:bg-brand-800 transition-colors"
+        >
+          <span class="rz-roll-viewport">
+            <span class="rz-roll-layer">{t.contact.openFormLabel}</span>
+            <span class="rz-roll-layer" aria-hidden="true">{t.contact.openFormLabel}</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <dl class="mt-14 grid grid-cols-1 gap-8 border-t border-line pt-10 sm:grid-cols-3">
+      <div>
+        <dt class="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{t.contact.emailLabel}</dt>
+        <dd class="mt-2 text-base text-ink">
+          {email ? (
+            <a href={`mailto:${email}`} class="font-medium text-ink hover:text-accent underline underline-offset-4 break-all transition-colors">
+              {email}
+            </a>
+          ) : (
+            <span class="text-sm text-ink-muted">{t.contact.emailUnset}</span>
+          )}
+        </dd>
+      </div>
+
+      {whatsappUrl && (
+        <div>
+          <dt class="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{t.contact.whatsappLabel}</dt>
+          <dd class="mt-2 flex flex-col gap-1 text-base text-ink">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-fit font-medium text-ink hover:text-accent underline underline-offset-4 break-all transition-colors"
+            >
+              {whatsappLabel}
+            </a>
+            <span class="text-xs text-ink-muted">({t.contact.whatsappChatOnly})</span>
+          </dd>
+        </div>
+      )}
+
+      {socialProfiles.length > 0 && (
+        <div>
+          <dt class="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{t.contact.socialLabel}</dt>
+          <dd class="mt-2">
+            <ul class="flex flex-wrap gap-x-5 gap-y-2">
+              {socialProfiles.map((url) => (
+                <li>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-base font-medium text-ink hover:text-accent underline underline-offset-4 transition-colors"
+                  >
+                    {socialProfileLabel(url)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      )}
+    </dl>
+
+    {location && (
+      <p class="mt-8 border-t border-line pt-6 text-sm text-ink-muted">
+        <span class="text-[11px] font-semibold uppercase tracking-[0.08em] mr-2">{t.contact.locationLabel}:</span>
+        <span class="text-ink">{location}</span>
+      </p>
+    )}
+  </Container>
+
+  <dialog
+    id="contact-form-dialog"
+    class="rz-drawer rz-drawer-wide"
+    aria-labelledby="contact-drawer-title"
+  >
+    <div class="flex h-full flex-col">
+      <div class="flex items-start justify-between gap-4 border-b border-line px-6 py-5 sm:px-8 shrink-0">
+        <div>
+          <Heading as="h2" size="md" id="contact-drawer-title" class="text-ink">
+            {t.contact.formTitle}
+          </Heading>
+          <Text size="sm" tone="muted" class="mt-1">
+            {t.contact.formIntro}
+          </Text>
+        </div>
+        <button
+          type="button"
+          data-contact-drawer-close
+          aria-label={t.contact.closeFormLabel}
+          class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface-elevated text-ink hover:border-line-strong hover:text-accent transition-colors"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+        <ContactForm locale={locale} embedded />
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const dialog = document.getElementById('contact-form-dialog') as HTMLDialogElement | null;
+    const openBtn = document.querySelector<HTMLButtonElement>('[data-contact-drawer-open]');
+    const closeBtn = document.querySelector<HTMLButtonElement>('[data-contact-drawer-close]');
+    const form = dialog?.querySelector<HTMLFormElement>('[data-contact-form]');
+    const nameInput = dialog?.querySelector<HTMLInputElement>('#contact-name');
+
+    if (dialog && openBtn) {
+      const openDrawer = () => {
+        if (!dialog.open) dialog.showModal();
+        openBtn.setAttribute('aria-expanded', 'true');
+        form?.dispatchEvent(new CustomEvent('contact-drawer:open'));
+        requestAnimationFrame(() => nameInput?.focus());
+      };
+
+      openBtn.addEventListener('click', openDrawer);
+      closeBtn?.addEventListener('click', () => dialog.close());
+
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+
+      dialog.addEventListener('close', () => {
+        openBtn.setAttribute('aria-expanded', 'false');
+        openBtn.focus();
+      });
+
+      if (window.location.hash === '#message') {
+        openDrawer();
+      }
+    }
+  </script>
+</Layout>
