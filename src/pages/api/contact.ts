@@ -15,6 +15,15 @@ const TOPIC_LABELS: Record<'web' | 'ai' | 'lead' | 'pm' | 'other', string> = {
   other: 'General inquiry',
 };
 
+/** Quote unquoted display names containing dots (e.g. `rizzki.id <hello@rizzki.id>`) for strict RFC 5322. */
+function formatFromHeader(raw: string): string {
+  const match = raw.trim().match(/^([^<"]+?)\s*<([^>]+)>$/);
+  if (match && match[1].includes('.')) {
+    return `"${match[1].trim()}" <${match[2].trim()}>`;
+  }
+  return raw.trim();
+}
+
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'must be at least 2 characters').max(100),
   email: z.string().trim().email('must be a valid email address').max(160),
@@ -59,7 +68,7 @@ export const { POST, ALL } = defineJsonEndpoint({
     }
 
     const to = CONTACT_TO_EMAIL?.trim() || 'workwith.rizzki@gmail.com';
-    const from = CONTACT_FROM_EMAIL?.trim() || 'rizzki.id <onboarding@resend.dev>';
+    const from = formatFromHeader(CONTACT_FROM_EMAIL?.trim() || 'rizzki.id <onboarding@resend.dev>');
     const topicLabel = TOPIC_LABELS[input.topic];
     const safeName = input.name.replace(/[\r\n]+/g, ' ');
 
@@ -108,7 +117,8 @@ export const { POST, ALL } = defineJsonEndpoint({
     });
 
     if (!res.ok) {
-      console.error('[api:contact] Resend error status:', res.status);
+      const errBody = await res.text().catch(() => '');
+      console.error('[api:contact] Resend error:', res.status, errBody.slice(0, 500));
       throw new HttpError(
         502,
         'Could not deliver your message right now. Please email workwith.rizzki@gmail.com or chat on WhatsApp.'

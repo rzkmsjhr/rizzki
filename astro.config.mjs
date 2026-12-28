@@ -200,10 +200,10 @@ export default defineConfig({
       CMS_PATH: envField.string({ context: 'server', access: 'secret', optional: true }),
       PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
       TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
-      // Contact form email delivery via Resend
+      // Contact form email delivery via Resend (resolved at runtime on Workers)
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
-      CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'public', optional: true }),
-      CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'public', optional: true }),
+      CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   vite: {

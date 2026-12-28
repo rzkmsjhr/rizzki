@@ -12,7 +12,11 @@ export const feedCollection = collection({
   columns: ['slug', 'kind', 'publishedAt'],
   schema: {
     slug: fields.slug({
-      name: { label: 'Slug', validation: { isRequired: true } },
+      name: {
+        label: 'Title (CMS list)',
+        description: 'Shown in the Keystatic list and used to auto-generate the URL slug below.',
+        validation: { isRequired: true },
+      },
     }),
     kind: fields.select({
       label: 'Type',
